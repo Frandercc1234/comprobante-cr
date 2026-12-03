@@ -43,6 +43,18 @@ public final class Mensajes {
         return new Hallazgo(reglaId, severidad, ubicacion, mensaje, texto(reglaId + ".comoCorregir"), referencia);
     }
 
+    /**
+     * Como {@link #hallazgo}, pero con los textos de una variante de la regla: las claves son
+     * {@code <reglaId>.<variante>.mensaje} y {@code <reglaId>.<variante>.comoCorregir}. El hallazgo
+     * conserva {@code reglaId} como id.
+     */
+    public static Hallazgo hallazgoVariante(String reglaId, String variante, Severidad severidad,
+                                            Ubicacion ubicacion, String referencia, Object... argumentos) {
+        String base = reglaId + "." + variante;
+        String mensaje = new MessageFormat(texto(base + ".mensaje")).format(argumentos);
+        return new Hallazgo(reglaId, severidad, ubicacion, mensaje, texto(base + ".comoCorregir"), referencia);
+    }
+
     public static String texto(String clave) {
         String valor = TEXTOS.getProperty(clave);
         if (valor == null) {

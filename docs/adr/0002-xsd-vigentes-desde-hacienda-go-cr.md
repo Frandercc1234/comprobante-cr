@@ -20,7 +20,7 @@ El ADR 0001 decidió no redistribuir los documentos de Hacienda y descargar los 
    - Los cuatro XSD (01 a 04) se descargan de las URLs de `www.hacienda.go.cr/docs/` de `docs/fuentes.md`.
    - El esquema `xmldsig-core-schema.xsd` se descarga del W3C.
    - El PDF de la política de firma sigue en el CDN; su hash se fija en `PoliticaFirma` (paso 10), y la firma no lo descarga en tiempo de ejecución.
-3. **Primer uso y caché:** `core` descarga cada archivo solo si no está en `~/.comprobante-cr/xsd/`, y verifica el SHA-256 tanto al descargar como al leer de la caché.
+3. **Primer uso y caché:** `core` descarga cada archivo solo si no está en la caché, y verifica el SHA-256 tanto al descargar como al leer de la caché. La caché es `~/.comprobante-cr/xsd/<sha256>/<nombre>`: el hash esperado forma parte de la ruta, así que un XSD nuevo con el mismo nombre no choca con el viejo. Si no se puede escribir la caché (home sin permisos), se usan igual los bytes ya verificados en memoria. Un archivo en la caché con hash incorrecto es error explícito y no se sobrescribe.
 4. **Cliente HTTP:** `java.net.http.HttpClient` del JDK, sin dependencias nuevas. User-Agent `comprobante-cr/<versión> (+https://github.com/Frandercc1234/comprobante-cr)`. Ante un error HTTP o de red, reintenta con espera creciente (cantidad y espera fijas en el código, con prueba). Se prueba varias veces contra el servidor real antes de cerrar el paso 3.
 5. **Directorio manual:** se puede indicar un directorio con los XSD descargados a mano: `--xsd-dir <dir>` en la CLI y una propiedad equivalente en `core` (nombre definido en el paso 3). Los archivos de ese directorio también se verifican por SHA-256. Si se indica el directorio, no se descarga nada.
 6. **Conjuntos de reglas:** cada conjunto (por ejemplo `4.4-2026-04`) declara los SHA-256 de los XSD con los que se valida. Una prueba compara esos hashes con la tabla de `docs/fuentes.md`.
@@ -34,3 +34,10 @@ El ADR 0001 decidió no redistribuir los documentos de Hacienda y descargar los 
 - La validación depende de un servidor que filtra clientes con un criterio no documentado. Si deja de aceptar el User-Agent del proyecto, el directorio manual permite seguir validando.
 - Cuando Hacienda publique XSD nuevos, el hash dejará de coincidir y la descarga fallará con un error claro. Corresponde revisar el cambio, actualizar `fuentes.md` y crear un conjunto de reglas nuevo.
 - Las URLs del CDN quedan documentadas solo como referencia de que están desactualizadas.
+
+## Notas de implementación (paso 3)
+
+- **Esquema de firma del W3C:** su DOCTYPE declara un DTD externo (`XMLSchema.dtd`) que `ACCESS_EXTERNAL_DTD=""` no deja cargar. El `LSResourceResolver` lo responde vacío, identificado por su public id exacto; el subconjunto interno del archivo se sigue procesando y ningún otro recurso se resuelve (red, archivos locales ni URLs relativas). Las protecciones no se relajan y los 4 XSD de Hacienda compilan en el JDK 21 aunque declaren `vc:minVersion="1.1"`, porque no usan construcciones de XSD 1.1.
+- **CI:** el job `java` restaura la caché de Actions con una llave derivada de `core/src/main/resources/xsd/conjunto-*.properties` (ahí están los SHA-256), sin `restore-keys`. La prueba que descarga los 5 archivos reales (`@Tag("descarga-real")`) no corre en cada PR; la ejecuta un job semanal y manual: `mvn -B -pl core test -Dgroups=descarga-real -Dgrupos.excluidos=ninguno`.
+- **Profundidad:** la lectura rechaza más de 64 niveles de elementos (un comprobante real no pasa de unos 15), para que un XML muy anidado no agote la pila ni vuelva cuadrática la lectura.
+- **Pendiente:** el Dockerfile de la API (paso 12) debe llenar la caché durante el build, porque el usuario sin privilegios puede no tener home escribible. En la API, `EsquemaNoDisponibleException` se responde como 503 y su origen (ruta absoluta) no va al `detail` del problem+json.

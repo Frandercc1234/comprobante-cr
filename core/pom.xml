@@ -14,6 +14,12 @@
     <name>comprobante-cr core</name>
     <description>Librería: lectura segura, validación XSD, reglas de negocio y firma.</description>
 
+    <properties>
+        <!-- Grupos de JUnit que Surefire no corre por defecto. Para la prueba de descarga real:
+             mvn -pl core test -Dgroups=descarga-real -Dgrupos.excluidos=ninguno -->
+        <grupos.excluidos>descarga-real</grupos.excluidos>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -26,4 +32,16 @@
             <scope>test</scope>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <excludedGroups>${grupos.excluidos}</excludedGroups>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

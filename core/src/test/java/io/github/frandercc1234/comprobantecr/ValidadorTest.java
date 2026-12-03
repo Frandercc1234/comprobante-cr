@@ -31,7 +31,8 @@ class ValidadorTest {
 
     private static final String NS_BASE = "https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/";
 
-    private final Validador validador = Validador.porDefecto();
+    // Estas pruebas cubren lectura y detección de tipo: no dependen de la red ni de los XSD.
+    private final Validador validador = Validador.sinXsd();
 
     private Resultado validar(String xml) {
         return validador.validar(xml.getBytes(StandardCharsets.UTF_8));

@@ -1,6 +1,7 @@
 package io.github.frandercc1234.comprobantecr.lectura;
 
 import io.github.frandercc1234.comprobantecr.resultado.Mensajes;
+import java.text.MessageFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -19,6 +20,13 @@ import org.xml.sax.helpers.DefaultHandler;
 
 /** Construye el DOM desde SAX y anota la posición de cada elemento en un {@link MapaLineas}. */
 final class ConstructorDom extends DefaultHandler {
+
+    /**
+     * Profundidad máxima de elementos anidados. Un comprobante 4.4 real no pasa de unos 15 niveles,
+     * firma XAdES incluida; 64 deja mucho margen y evita que un XML con miles de niveles agote la pila
+     * de los recorridos recursivos o vuelva cuadrática la lectura.
+     */
+    static final int MAX_PROFUNDIDAD = 64;
 
     private final Document documento;
     private final MapaLineas mapa;
@@ -44,6 +52,12 @@ final class ConstructorDom extends DefaultHandler {
 
     @Override
     public void startElement(String uri, String local, String qName, Attributes atributos) throws SAXException {
+        // La pila trae el documento más los elementos abiertos: su tamaño es la profundidad del nuevo elemento.
+        if (pila.size() > MAX_PROFUNDIDAD) {
+            throw new SAXParseException(
+                    new MessageFormat(Mensajes.texto("XML-MAL-FORMADO.profundidad")).format(new Object[] {MAX_PROFUNDIDAD}),
+                    locator);
+        }
         try {
             Element e = documento.createElementNS(vacioANulo(uri), qName);
             for (String[] declaracion : prefijosPendientes) {

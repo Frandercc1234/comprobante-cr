@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # La prueba de descarga real de los XSD no corre en cada PR: se ejecuta cada semana y a mano.
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,6 +18,7 @@ concurrency:
 
 jobs:
   java:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -27,5 +32,34 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # XSD oficiales de Hacienda: se descargan una vez y se guardan con los SHA-256 como llave
+      # (ADR 0002). Si cambian los hashes, la llave cambia y se descargan de nuevo.
+      # Sin restore-keys: nunca se restaura una caché de otro conjunto.
+      - name: Caché de XSD de Hacienda
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.comprobante-cr/xsd
+          key: xsd-${{ hashFiles('core/src/main/resources/xsd/conjunto-*.properties') }}
+
       - name: Compilar y probar
         run: mvn -B verify
+
+  # Comprueba contra los servidores de Hacienda que los 5 archivos se descargan con el hash esperado.
+  # No bloquea los PR: si Hacienda cambia un XSD o rechaza a GitHub, se ve aquí sin tumbar el resto.
+  descarga-real:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Descarga real de los XSD
+        run: mvn -B -pl core test -Dgroups=descarga-real -Dgrupos.excluidos=ninguno

@@ -7,18 +7,43 @@ import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.Resultado;
 import io.github.frandercc1234.comprobantecr.resultado.Severidad;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
+import io.github.frandercc1234.comprobantecr.xsd.CargadorEsquemas;
+import io.github.frandercc1234.comprobantecr.xsd.EsquemaNoDisponibleException;
+import io.github.frandercc1234.comprobantecr.xsd.ValidadorXsd;
+import java.util.ArrayList;
 import java.util.List;
 
-/** Fachada pública. Por ahora ejecuta solo la lectura segura y la detección de tipo. */
+/**
+ * Fachada pública. Ejecuta la lectura segura, la detección de tipo y la validación contra el XSD oficial.
+ *
+ * <p>Si no se puede obtener el esquema oficial (sin red y sin caché, o hash distinto), {@link #validar}
+ * lanza {@link EsquemaNoDisponibleException}: no es un hallazgo porque no es culpa del XML.
+ */
 public final class Validador {
 
     public static final String VERSION = "4.4";
     public static final String CONJUNTO_VIGENTE = "4.4-2026-04";
 
-    private Validador() {}
+    /** Nulo cuando se arma sin el paso XSD (solo pruebas internas). */
+    private final ValidadorXsd validadorXsd;
 
+    private Validador(ValidadorXsd validadorXsd) {
+        this.validadorXsd = validadorXsd;
+    }
+
+    /** Valida con los esquemas del cargador por defecto ({@link CargadorEsquemas#porDefecto()}). */
     public static Validador porDefecto() {
-        return new Validador();
+        return con(CargadorEsquemas.porDefecto());
+    }
+
+    /** Valida con los esquemas de un cargador propio, por ejemplo uno con directorio manual de XSD. */
+    public static Validador con(CargadorEsquemas cargador) {
+        return new Validador(new ValidadorXsd(cargador));
+    }
+
+    /** Sin el paso XSD: para pruebas de los pasos anteriores que no deben depender de la red. */
+    static Validador sinXsd() {
+        return new Validador(null);
     }
 
     public Resultado validar(byte[] xml) {
@@ -29,7 +54,12 @@ public final class Validador {
             return resultado(null, lectura.hallazgos(), inicio);
         }
         DetectorTipo.Deteccion deteccion = DetectorTipo.detectar(lectura);
-        return resultado(deteccion.tipo(), deteccion.hallazgos(), inicio);
+        if (deteccion.tipo() == null || validadorXsd == null) {
+            return resultado(deteccion.tipo(), deteccion.hallazgos(), inicio);
+        }
+        List<Hallazgo> hallazgos = new ArrayList<>(deteccion.hallazgos());
+        hallazgos.addAll(validadorXsd.validar(lectura, deteccion.tipo()));
+        return resultado(deteccion.tipo(), hallazgos, inicio);
     }
 
     private static Resultado resultado(TipoComprobante tipo, List<Hallazgo> hallazgos, long inicioNanos) {
