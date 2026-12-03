@@ -187,16 +187,19 @@ public record Resultado(
     boolean valido,                 // true si no hay hallazgos de severidad ERROR
     TipoComprobante tipo,           // null si no se pudo detectar
     String version,                 // "4.4"
-    String conjuntoReglas,          // p. ej. "4.4-2026-05"
+    String conjuntoReglas,          // p. ej. "4.4-2026-04"
     List<Hallazgo> hallazgos,
     long duracionMs
 ) {}
+
+public enum Origen { ANEXO, CRITERIO_PROPIO }   // de dónde sale la regla (ADR 0004)
 
 public interface Regla {
     String id();
     Severidad severidad();
     Set<TipoComprobante> aplicaA();
-    String referencia();
+    Origen origen();
+    String referencia();     // ANEXO: sección o nota y página; CRITERIO_PROPIO: razón y contexto del Anexo
     List<Hallazgo> evaluar(ContextoValidacion ctx);
 }
 ```
@@ -214,8 +217,9 @@ public interface Regla {
     "titulo": "La fecha de la clave coincide con la fecha de emisión",
     "descripcion": "...",
     "comoCorregir": "...",
+    "origen": "ANEXO",
     "referencia": "Anexos y Estructuras 4.4, ...",
-    "conjunto": "4.4-2026-05"
+    "conjunto": "4.4-2026-04"
   }
 ]
 ```
@@ -262,7 +266,10 @@ Lo genera una clase de `core` (`ExportadorCatalogo`) en la fase `package`. La we
 
 ```java
 Resultado r = Validador.porDefecto().validar(bytes);           // conjunto de reglas más reciente
-Resultado r = Validador.conConjunto("4.4-2026-05").validar(bytes);
+Resultado r = Validador.conConjunto("4.4-2026-04").validar(bytes);   // conConjunto llega con la CLI y la API (pasos 11 y 12)
+// Opciones (ADR 0004): validar un borrador sin firma y cambiar la tolerancia de montos.
+OpcionesValidacion opciones = OpcionesValidacion.porDefecto().conExigirFirma(false).conTolerancia(new BigDecimal("0.01"));
+Resultado r = Validador.porDefecto().conOpciones(opciones).validar(bytes);
 
 byte[] firmado = Firmador.desdeP12(rutaP12, clave).firmar(bytes);
 VerificacionFirma v = Firmador.verificar(bytesFirmados);        // integridad y certificado incluido
@@ -271,49 +278,66 @@ VerificacionFirma v = Firmador.verificar(bytesFirmados);        // integridad y 
 Flujo de `validar`:
 1. `LectorSeguro` parsea. Si falla: hallazgo `XML-MAL-FORMADO` o `XML-DOCTYPE` con línea y columna, y termina.
 2. `DetectorTipo` lee el elemento raíz y el namespace. Si no es 01-04 en 4.4: hallazgo `TIPO-NO-SOPORTADO` y termina.
-3. `ValidadorXsd` valida contra el XSD del tipo. Cada error del `ErrorHandler` se convierte en hallazgo `XSD` con línea, columna y el mensaje del parser traducido a un texto entendible cuando el patrón es conocido (elemento faltante, valor fuera de patrón, largo excedido). Si hay errores XSD, las reglas de negocio que dependen de nodos ausentes se omiten sin fallar.
-4. `MotorReglas` ejecuta todas las reglas que aplican al tipo, en orden de id.
+3. `ValidadorXsd` valida contra el XSD del tipo. Cada error del `ErrorHandler` se convierte en hallazgo `XSD` con línea, columna y el mensaje del parser traducido a un texto entendible cuando el patrón es conocido (elemento faltante, valor fuera de patrón, largo excedido). Si hay errores XSD, las reglas de negocio que dependen de nodos ausentes se omiten sin fallar. Excepción: el error XSD por `ds:Signature` faltante no se reporta como `XSD`; lo reemplaza un único hallazgo `FIRMA-PRESENTE` (ERROR). Con la opción "sin firma" no aparece ninguno de los dos, y se siguen reportando todos los demás errores XSD (ADR 0004; se implementa en el paso 10).
+4. `MotorReglas` ejecuta todas las reglas que aplican al tipo, en orden de id. Las reglas de cálculo comparan montos con la tolerancia configurada.
 5. Se arma `Resultado` con la duración.
 
 Ninguna regla lanza excepciones hacia afuera. Un error inesperado dentro de una regla produce un hallazgo `INTERNO-<REGLA-ID>` de severidad ADVERTENCIA y se sigue con las demás.
 
-### Catálogo inicial de reglas (conjunto `4.4-2026-05`)
+### Catálogo de reglas (conjunto `4.4-2026-04`)
 
-Cada regla debe verificarse contra el Anexo y Estructuras 4.4 vigente antes de implementarla. El constructor anota en `referencia` la sección o nota exacta del Anexo. Si el Anexo contradice una regla de esta lista, manda el Anexo y la diferencia se documenta en `docs/conjuntos-de-reglas.md`.
+La fuente detallada es `docs/catalogo-reglas.md`: fórmula exacta, página del Anexo, origen y nota de implementación de cada regla, más las reglas eliminadas, la segunda versión y las discrepancias entre Anexo y XSD. Esta tabla es un resumen; si difieren, manda `docs/catalogo-reglas.md`, y por encima de él, el Anexo. Los cambios respecto al catálogo original de este blueprint están en `docs/conjuntos-de-reglas.md`.
 
-| Id | Aplica a | Verifica |
-|---|---|---|
-| `CLAVE-LARGO` | todos | La clave tiene 50 dígitos numéricos. |
-| `CLAVE-PAIS` | todos | Los 3 primeros dígitos son `506`. |
-| `CLAVE-FECHA` | todos | Día, mes y año de la clave coinciden con `FechaEmision`. |
-| `CLAVE-EMISOR` | todos | Los 12 dígitos de identificación coinciden con la identificación del emisor, rellenada con ceros a la izquierda. |
-| `CLAVE-CONSECUTIVO` | todos | Los 20 dígitos de consecutivo dentro de la clave coinciden con `NumeroConsecutivo`. |
-| `CLAVE-SITUACION` | todos | El dígito de situación tiene un valor permitido por el Anexo. |
-| `CONSEC-TIPO` | todos | El tipo de documento dentro del consecutivo coincide con el elemento raíz (01, 02, 03, 04). |
-| `CONSEC-FORMATO` | todos | Sucursal, terminal y número tienen el largo y formato del Anexo. |
-| `FECHA-FORMATO` | todos | `FechaEmision` tiene formato fecha y hora con zona horaria. |
-| `FECHA-FUTURA` | todos | `FechaEmision` no está en el futuro (tolerancia de 5 minutos). Severidad ADVERTENCIA. |
-| `IDENT-FORMATO` | todos | Cada identificación tiene el largo que el Anexo define para su tipo (física, jurídica, DIMEX, NITE). |
-| `RECEPTOR-REQUERIDO` | 01, 02, 03 | El receptor está presente cuando el Anexo lo exige. |
-| `MONEDA-TIPO-CAMBIO` | todos | Si la moneda no es CRC, hay tipo de cambio mayor que cero. |
-| `CABYS-FORMATO` | todos | Cada `CodigoCABYS` tiene 13 dígitos. |
-| `LINEA-NUMERO` | todos | `NumeroLinea` empieza en 1 y es consecutivo. |
-| `LINEA-MONTO-TOTAL` | todos | `MontoTotal` = `Cantidad` × `PrecioUnitario`, dentro de la tolerancia de redondeo. |
-| `LINEA-SUBTOTAL` | todos | `SubTotal` = `MontoTotal` − descuentos de la línea. |
-| `LINEA-IMPUESTO` | todos | Cada `Monto` de impuesto = base imponible × tarifa, dentro de la tolerancia. |
-| `LINEA-TOTAL` | todos | `MontoTotalLinea` = `SubTotal` + impuesto neto, según la fórmula del Anexo. |
-| `RESUMEN-TOTALES-VENTA` | todos | Los totales de servicios y mercancías (gravados, exentos, exonerados, no sujetos) suman lo que dicen las líneas. |
-| `RESUMEN-DESCUENTOS` | todos | `TotalDescuentos` = suma de descuentos de las líneas. |
-| `RESUMEN-IMPUESTO` | todos | `TotalImpuesto` = suma de impuestos netos de las líneas. |
-| `RESUMEN-COMPROBANTE` | todos | `TotalComprobante` cuadra con venta neta, impuestos y demás componentes que el Anexo incluya. |
-| `MEDIO-PAGO` | todos | Los códigos de medio de pago existen en el catálogo del Anexo 4.4. |
-| `REFERENCIA-REQUERIDA` | 02, 03 | Las notas de débito y crédito traen `InformacionReferencia`. |
-| `REFERENCIA-CODIGO` | 02, 03 | El código de referencia existe en el catálogo del Anexo 4.4. |
-| `FIRMA-PRESENTE` | todos | Hay un `ds:Signature`. Severidad ADVERTENCIA (un XML sin firmar puede ser un borrador). |
-| `FIRMA-INTEGRIDAD` | todos | Si hay firma, los digest y el valor de firma verifican contra el certificado incluido. |
-| `FIRMA-XADES` | todos | Si hay firma, incluye las propiedades XAdES-EPES y el identificador de política que exige la resolución vigente. |
+Cada regla declara su origen: `anexo` (con sección o nota y página en `referencia`) o `criterio-propio` (decisión del proyecto, con su razón). Lo que ya valida el XSD no se repite en una regla.
 
-Tolerancia de redondeo: la que se derive de la cantidad de decimales que el Anexo 4.4 define para montos. Se configura en una constante `TOLERANCIA` con comentario que cite la fuente.
+| Id | Aplica a | Sev. | Origen | Verifica |
+|---|---|---|---|---|
+| `CLAVE-DIGITOS` | todos | ERROR | anexo | Fuera de las posiciones 10-21 (identificación), la clave son dígitos. |
+| `CLAVE-PAIS` | todos | ERROR | anexo | Posiciones 1-3 = `506`. |
+| `CLAVE-FECHA` | todos | ERROR | anexo | Día, mes y año de la clave = fecha local de `FechaEmision`. |
+| `CLAVE-EMISOR` | todos | ERROR | anexo | Posiciones 10-21 = identificación del emisor rellenada a 12 con ceros (caracteres, no solo dígitos). |
+| `CLAVE-CONSECUTIVO` | todos | ERROR | anexo | Posiciones 22-41 = `NumeroConsecutivo`. |
+| `CLAVE-SITUACION` | todos | ERROR | anexo | Posición 42 es 1, 2 o 3. |
+| `CONSEC-TIPO` | todos | ERROR | anexo | Tipo dentro del consecutivo = elemento raíz (01, 02, 03, 04). |
+| `CONSEC-FORMATO` | todos | ADVERTENCIA | criterio-propio | Local, terminal y número no son todo ceros. |
+| `FECHA-FORMATO` | todos | ERROR | anexo | `FechaEmision` trae zona horaria. |
+| `FECHA-FUTURA` | todos | ADVERTENCIA | criterio-propio | `FechaEmision` no está en el futuro (tolerancia de 5 minutos). |
+| `IDENT-FORMATO` | todos | ERROR | anexo | Formato por tipo de identificación (01-06) en emisor, receptor y tercero de otros cargos. |
+| `CORREO-FORMATO` | todos | ERROR | anexo | Correos con el patrón del Anexo. |
+| `TELEFONO-FORMATO` | todos | ADVERTENCIA | anexo | Teléfono de 8 a 20 dígitos. |
+| `CONDICION-VENTA` | todos | ERROR | anexo | Códigos permitidos por tipo y campos que exige cada código (99, 02, 10). |
+| `CONDICION-VENTA-13` | todos | ADVERTENCIA | anexo | Aviso por el código 13, que el Anexo habilita y restringe en dos lugares. |
+| `MONEDA-TIPO-CAMBIO` | todos | ERROR | anexo | CRC con tipo de cambio 1; otra moneda con tipo de cambio mayor que cero. |
+| `CABYS-FORMATO` | todos | ERROR | anexo | Cada código CAByS (también de surtido) tiene 13 dígitos. |
+| `MEDIO-PAGO` | todos | ERROR | anexo | Medio de pago presente según la condición de venta; campos que exigen el código 99 y el uso de varios medios. |
+| `OTROS-CARGOS` | todos | ERROR | anexo | Campos que exigen los tipos de cargo 99 y 04. |
+| `REFERENCIA-DATOS` | todos | ERROR | anexo | Campos obligatorios de cada referencia, forma de clave en `Numero` y tipo 16 no permitido. |
+| `VALOR-POSITIVO` | todos | ERROR | anexo | Cantidades, precios, plazo, cargos y montos de medio de pago mayores que cero. |
+| `LINEA-MONTO-TOTAL` | todos | ERROR | anexo | `MontoTotal` = `Cantidad` × `PrecioUnitario`. |
+| `LINEA-DESCUENTO` | todos | ERROR | anexo | Descuentos no superan el monto total; campos del código 99. |
+| `LINEA-SUBTOTAL` | todos | ERROR | anexo | `SubTotal` = `MontoTotal` − descuentos (o suma del surtido). |
+| `LINEA-BASE-IMPONIBLE` | todos | ERROR | anexo | Base imponible del IVA = subtotal + impuestos 02, 04, 05 y 12. |
+| `LINEA-TARIFA-CODIGO` | todos | ERROR | anexo | Código de tarifa presente y coherente con el porcentaje (nota 8.1). |
+| `LINEA-IMPUESTO` | todos | ERROR | anexo | Monto de cada impuesto según la fórmula de su código. |
+| `LINEA-EXONERACION` | todos | ADVERTENCIA | anexo | Monto exonerado = tarifa exonerada × base, sin superar el impuesto. |
+| `LINEA-IMPUESTO-NETO` | todos | ERROR | anexo | Impuesto neto = impuestos − exoneraciones − impuesto asumido. |
+| `LINEA-TOTAL` | todos | ERROR | anexo | `MontoTotalLinea` = `SubTotal` + `ImpuestoNeto`. |
+| `RESUMEN-TOTALES-VENTA` | todos | ERROR | anexo | Totales por servicio y mercancía (gravado, exento, no sujeto) y `TotalVenta`. |
+| `RESUMEN-EXONERACION` | todos | ADVERTENCIA | anexo | Reparto gravado/exonerado del resumen, calculado por línea (interpretación del autor, por eso ADVERTENCIA). |
+| `RESUMEN-DESCUENTOS` | todos | ERROR | anexo | `TotalDescuentos` = suma de descuentos de las líneas. |
+| `RESUMEN-VENTA-NETA` | todos | ERROR | anexo | `TotalVentaNeta` = `TotalVenta` − `TotalDescuentos`. |
+| `RESUMEN-IMPUESTO` | todos | ERROR | anexo | `TotalImpuesto` = suma de impuestos netos. |
+| `RESUMEN-DESGLOSE-IMPUESTO` | todos | ERROR | anexo | Desglose por código y tarifa, completo y con sus montos. |
+| `RESUMEN-IMPUESTO-ASUMIDO` | todos | ERROR | anexo | `TotalImpAsumEmisorFabrica` = suma de impuestos asumidos. |
+| `RESUMEN-OTROS-CARGOS` | todos | ERROR | anexo | `TotalOtrosCargos` = suma de cargos. |
+| `RESUMEN-COMPROBANTE` | todos | ERROR | anexo | `TotalComprobante` = venta neta + impuesto + otros cargos − IVA devuelto; cuadra con los medios de pago. |
+| `FIRMA-PRESENTE` | todos | ERROR | anexo | Hay `ds:Signature`. Reemplaza al error XSD de firma faltante. Se desactiva con la opción "sin firma". |
+| `FIRMA-INTEGRIDAD` | todos | ERROR | anexo | Digests y valor de firma verifican; RSA 2048/4096; SHA-256/512. |
+| `FIRMA-XADES` | todos | ERROR | anexo | Propiedades XAdES-EPES y política de firma de `docs/fuentes.md`. |
+
+Eliminadas respecto al catálogo original: `CLAVE-LARGO`, `LINEA-NUMERO`, `RECEPTOR-REQUERIDO`, `REFERENCIA-REQUERIDA` y `REFERENCIA-CODIGO` (razones en `docs/catalogo-reglas.md` §3). Para una segunda versión: IVA devuelto, CAByS obligatorio en notas y casos especiales de identificación 05/06.
+
+Tolerancia de redondeo: `TOLERANCIA = 0,01` por defecto, configurable (criterio propio, ADR 0004). El Anexo da 5 decimales en montos y redondeo mitad hacia arriba (p.14) y acepta márgenes para sistemas de 2 decimales sin cifra (p.12); la constante cita esas páginas. Los totales se comparan contra los campos de línea tal como vienen en el XML, no recalculados.
 
 Cada regla tiene en `mensajes_es.properties`: `<id>.titulo`, `<id>.mensaje` (con marcadores `{0}`, `{1}` para valores encontrados y esperados), `<id>.comoCorregir`.
 
@@ -332,22 +356,26 @@ Ejemplo de hallazgo:
 
 ### Firma (core/firma)
 
-- Firma enveloped con Santuario: canonicalización C14N, RSA-SHA256, digest SHA-256.
+- Firma enveloped con Santuario: canonicalización C14N 20010315 (`http://www.w3.org/TR/2001/REC-xml-c14n-20010315`, la que pide el Anexo en p.14), RSA-SHA256, digest SHA-256.
+- La verificación acepta C14N 20010315 y también exc-c14n (`http://www.w3.org/2001/10/xml-exc-c14n#`), y los algoritmos que permite el Anexo 2: RSA 2048 o 4096, digest SHA-256 o SHA-512 (ADR 0004).
 - `ds:KeyInfo` con `X509Data` del certificado del .p12.
 - `ds:Object` con `xades:QualifyingProperties` → `SignedProperties` → `SigningTime`, `SigningCertificate` (digest SHA-256 del certificado) y `SignaturePolicyIdentifier` con el identificador y el hash de la política que indique la resolución vigente de Hacienda.
 - Referencia firmada a `SignedProperties` con `Type="http://uri.etsi.org/01903#SignedProperties"`.
 - Para pruebas se genera un .p12 autofirmado en tiempo de prueba con `KeyPairGenerator` y un certificado X.509 (Bouncy Castle `bcpkix` solo en scope `test`). No se commitea ningún .p12.
 - La verificación revisa integridad criptográfica y estructura XAdES. No valida la cadena contra la CA del BCCR: se documenta como limitación.
+- La firma solo se prueba con las pruebas propias del proyecto; no se ha probado contra la plataforma de Hacienda. Se documenta como limitación en los README (paso 19).
 
 ### CLI (`fe`)
 
 ```
-fe validar <archivo.xml>... [--formato texto|json] [--conjunto 4.4-2026-05]
+fe validar <archivo.xml>... [--formato texto|json] [--conjunto 4.4-2026-04] [--sin-firma] [--tolerancia 0.01]
 fe firmar <entrada.xml> --p12 <archivo.p12> [--salida firmado.xml]   # clave por consola o FE_P12_CLAVE
 fe verificar <firmado.xml>
 fe reglas [--formato texto|json]
 fe --version
 ```
+
+`--sin-firma` valida un borrador antes de firmarlo: no reporta `FIRMA-PRESENTE` ni el error XSD de firma faltante, y reporta todo lo demás. `--tolerancia` cambia la tolerancia de montos (por defecto 0.01).
 
 Códigos de salida: `0` válido, `1` hay hallazgos ERROR, `2` error de uso o de lectura de archivo. Salida texto con colores ANSI solo si la terminal lo soporta.
 
@@ -357,9 +385,9 @@ Se distribuye como jar ejecutable (`fe.jar`) en cada release de GitHub.
 
 | Método y ruta | Entrada | Salida 200 | Errores |
 |---|---|---|---|
-| `POST /v1/validar` | Cuerpo `application/xml` o `text/xml`, o `multipart/form-data` con campo `archivo`. Máx. 1 MB. Parámetro opcional `?conjunto=4.4-2026-05`. | `Resultado` en JSON. Un XML inválido devuelve 200 con `valido: false`. | 400 cuerpo vacío o conjunto inexistente · 413 mayor a 1 MB · 415 tipo de contenido no soportado · 429 límite de uso · 503 tiempo excedido |
+| `POST /v1/validar` | Cuerpo `application/xml` o `text/xml`, o `multipart/form-data` con campo `archivo`. Máx. 1 MB. Parámetro opcional `?conjunto=4.4-2026-04`. | `Resultado` en JSON. Un XML inválido devuelve 200 con `valido: false`. | 400 cuerpo vacío o conjunto inexistente · 413 mayor a 1 MB · 415 tipo de contenido no soportado · 429 límite de uso · 503 tiempo excedido |
 | `GET /v1/reglas` | `?conjunto=` opcional | Lista del catálogo (mismo formato que `reglas.json`) | 400 conjunto inexistente |
-| `GET /v1/conjuntos` | — | `[{ "id": "4.4-2026-05", "vigente": true, "fecha": "2026-05-.." }]` | — |
+| `GET /v1/conjuntos` | — | `[{ "id": "4.4-2026-04", "vigente": true, "fecha": "2026-04" }]` | — |
 | `GET /actuator/health` | — | `{ "status": "UP" }` | — |
 
 Errores con formato `application/problem+json` (RFC 9457): `type`, `title`, `status`, `detail`. Nunca incluyen contenido del XML.
@@ -509,27 +537,28 @@ Se hace antes que todo lo demás.
 
 ### Paso 5. Motor de reglas y catálogo
 - **Archivos:** `reglas/Regla.java`, `reglas/ContextoValidacion.java`, `reglas/MotorReglas.java`, `reglas/CatalogoReglas.java` (registro de reglas por conjunto), `reglas/ConjuntoReglas.java`, `reglas/ExportadorCatalogo.java`, `resources/reglas/mensajes_es.properties`, `docs/conjuntos-de-reglas.md`.
+- **Conjunto vigente:** `4.4-2026-04` (bitácora del Anexo al 22/04/2026; ver `docs/fuentes.md`), no el `4.4-2026-05` que este blueprint usaba como ejemplo. Tiene 42 reglas (`docs/catalogo-reglas.md`). El modelo incluye `origen()` en cada regla y las opciones "sin firma" y tolerancia (ADR 0004); la supresión del error XSD de firma llega en el paso 10.
 - **Pruebas:** el motor ejecuta solo reglas del tipo detectado; una regla que lanza excepción produce `INTERNO-<ID>` y no detiene a las demás; el exportador genera JSON válido con todos los campos.
 - **Criterio:** pruebas en verde; `core/target/reglas.json` generado en `package`.
 - **Verificar:** `mvn -B -pl core package && test -s core/target/reglas.json`
 
 ### Paso 6. Reglas de clave y consecutivo
-- **Archivos:** `reglas/clave/*` para `CLAVE-*`, `CONSEC-TIPO`, `CONSEC-FORMATO`, con mensajes.
-- **Antes de programar:** confirmar en el Anexo la estructura exacta de la clave y del consecutivo y anotar la referencia.
-- **Pruebas:** por regla, un caso inválido generado con `Mutaciones` en `casos/invalidos/<ID>.xml` que dispara esa regla y solo esa; los 4 válidos no la disparan.
+- **Archivos:** `reglas/clave/*` para `CLAVE-DIGITOS`, `CLAVE-PAIS`, `CLAVE-FECHA`, `CLAVE-EMISOR`, `CLAVE-CONSECUTIVO`, `CLAVE-SITUACION`, `CONSEC-TIPO` y `CONSEC-FORMATO` (8 reglas), con mensajes. `CLAVE-LARGO` ya no existe: el XSD valida el largo.
+- **Antes de programar:** leer las filas del paso 6 en `docs/catalogo-reglas.md` (estructura de clave y consecutivo ya contrastada con la nota 3 del Anexo) y anotar la referencia y el origen de cada regla.
+- **Pruebas:** por regla, un caso inválido generado con `Mutaciones` en `casos/invalidos/<ID>.xml` que dispara esa regla y solo esa; los 4 válidos no la disparan. Los casos se validan con la opción "sin firma" o firmados, para que no aparezca `FIRMA-PRESENTE`.
 - **Criterio:** pruebas en verde.
 - **Verificar:** `mvn -B -pl core test`
 
 ### Paso 7. Reglas de partes y documento
-- **Archivos:** `reglas/partes/*` (`IDENT-FORMATO`, `RECEPTOR-REQUERIDO`), `reglas/documento/*` (`FECHA-*`, `MONEDA-TIPO-CAMBIO`, `CABYS-FORMATO`, `MEDIO-PAGO`, `REFERENCIA-*`).
-- **Antes de programar:** confirmar en el Anexo largos de identificación, catálogos de medio de pago y de códigos de referencia, y cuándo el receptor es obligatorio.
+- **Archivos:** `reglas/partes/*` (`IDENT-FORMATO`, `CORREO-FORMATO`, `TELEFONO-FORMATO`), `reglas/documento/*` (`FECHA-FORMATO`, `FECHA-FUTURA`, `CONDICION-VENTA`, `CONDICION-VENTA-13`, `MONEDA-TIPO-CAMBIO`, `CABYS-FORMATO`, `MEDIO-PAGO`, `OTROS-CARGOS`, `REFERENCIA-DATOS`, `VALOR-POSITIVO`) (13 reglas). `RECEPTOR-REQUERIDO`, `REFERENCIA-REQUERIDA` y `REFERENCIA-CODIGO` ya no existen (ver `docs/catalogo-reglas.md` §3).
+- **Antes de programar:** leer las filas del paso 7 en `docs/catalogo-reglas.md` (largos de identificación, condición de venta, medios de pago y referencias ya contrastados). Los casos especiales de identificación 05/06 son de segunda versión: aquí solo se valida su formato.
 - **Pruebas:** igual que el paso 6.
 - **Criterio y verificar:** `mvn -B -pl core test`
 
 ### Paso 8. Reglas de cálculo
-- **Archivos:** `reglas/calculos/*` (`LINEA-*`, `RESUMEN-*`), `reglas/calculos/Montos.java` (BigDecimal, escala y tolerancia del Anexo).
-- **Antes de programar:** confirmar en el Anexo las fórmulas de cada total y los decimales de los montos.
-- **Pruebas:** igual que el paso 6, más casos con varias líneas, descuentos, exoneración y moneda extranjera.
+- **Archivos:** `reglas/calculos/*` (`LINEA-MONTO-TOTAL`, `LINEA-DESCUENTO`, `LINEA-SUBTOTAL`, `LINEA-BASE-IMPONIBLE`, `LINEA-TARIFA-CODIGO`, `LINEA-IMPUESTO`, `LINEA-EXONERACION`, `LINEA-IMPUESTO-NETO`, `LINEA-TOTAL`, `RESUMEN-TOTALES-VENTA`, `RESUMEN-EXONERACION`, `RESUMEN-DESCUENTOS`, `RESUMEN-VENTA-NETA`, `RESUMEN-IMPUESTO`, `RESUMEN-DESGLOSE-IMPUESTO`, `RESUMEN-IMPUESTO-ASUMIDO`, `RESUMEN-OTROS-CARGOS`, `RESUMEN-COMPROBANTE`) (18 reglas), `reglas/calculos/Montos.java` (BigDecimal y `TOLERANCIA` 0,01 configurable, con cita de p.12 y p.14 del Anexo). `LINEA-NUMERO` ya no existe.
+- **Antes de programar:** leer las filas del paso 8 en `docs/catalogo-reglas.md` (fórmulas ya contrastadas) y su §7 (tolerancia e interpretación de la exoneración). Los totales se comparan contra los campos de línea tal como vienen. El IVA devuelto es de segunda versión: `RESUMEN-COMPROBANTE` solo lo resta tal como viene.
+- **Pruebas:** igual que el paso 6, más casos con varias líneas, descuentos, exoneración, moneda extranjera, impuestos específicos y redondeo en el límite de la tolerancia (dentro y fuera).
 - **Criterio y verificar:** `mvn -B -pl core test`
 
 ### Paso 9. Prueba de cobertura de reglas
@@ -539,8 +568,9 @@ Se hace antes que todo lo demás.
 - **Verificar:** `mvn -B -pl core test -Dtest=CoberturaReglasTest`
 
 ### Paso 10. Firma y verificación
-- **Archivos:** `firma/FirmadorXades.java`, `firma/VerificadorFirma.java`, `firma/PoliticaFirma.java` (identificador y hash de la política, con referencia a `fuentes.md`), `Firmador.java`, reglas `FIRMA-*`.
-- **Pruebas:** firmar un válido con .p12 generado en la prueba → `FIRMA-INTEGRIDAD` y `FIRMA-XADES` sin hallazgos; alterar un monto después de firmar → `FIRMA-INTEGRIDAD`; quitar `SignaturePolicyIdentifier` → `FIRMA-XADES`; XML sin firma → solo `FIRMA-PRESENTE` (ADVERTENCIA).
+- **Archivos:** `firma/FirmadorXades.java` (C14N 20010315), `firma/VerificadorFirma.java` (acepta C14N 20010315 y exc-c14n), `firma/PoliticaFirma.java` (identificador y hash de la política, con referencia a `fuentes.md`), `Firmador.java`, reglas `FIRMA-*`, y en `Validador` la supresión del error XSD de `ds:Signature` faltante y la opción "sin firma" (ADR 0004).
+- **Antes de programar:** decidir con el autor qué pasa con la firma de relleno de los 4 XML válidos del generador: firmarlos en la prueba con el .p12 generado, o quitarla y validarlos con "sin firma". `CoberturaReglasTest` usa la misma decisión.
+- **Pruebas:** firmar un válido con .p12 generado en la prueba → `FIRMA-INTEGRIDAD` y `FIRMA-XADES` sin hallazgos; verificar una firma hecha con exc-c14n → sin hallazgos; alterar un monto después de firmar → `FIRMA-INTEGRIDAD`; quitar `SignaturePolicyIdentifier` → `FIRMA-XADES`; XML sin firma → un solo hallazgo `FIRMA-PRESENTE` (ERROR) y ningún `XSD` por la firma; el mismo XML con "sin firma" → ni `FIRMA-PRESENTE` ni ese error XSD, pero otro error XSD agregado a propósito sí aparece.
 - **Criterio:** pruebas en verde; ningún .p12 en el repo (`git ls-files '*.p12'` vacío).
 - **Verificar:** `mvn -B -pl core test && test -z "$(git ls-files '*.p12' '*.pfx')"`
 
@@ -593,6 +623,7 @@ Se hace antes que todo lo demás.
 
 ### Paso 19. Publicación en Maven Central y README final
 - **Archivos:** `release.yml` (al crear un tag `v*`: firma GPG y publicación con `central-publishing-maven-plugin`; sube `fe.jar` al release de GitHub), metadatos obligatorios en el POM (nombre, descripción, URL, licencia, desarrollador, SCM), `README.md` y `README.es.md` completos (qué es, por qué, demo, instalación Maven, uso de librería y CLI, arquitectura, seguridad, métricas, limitaciones, aviso de no oficial), `CHANGELOG.md`.
+- **Requisito de los README (ADR 0004):** en "Limitaciones", decir de forma visible que la firma XAdES-EPES se verificó solo con las pruebas del proyecto y **no se ha probado contra la plataforma de Hacienda**, además de que no se valida la cadena contra la CA del BCCR.
 - **Requisito previo del autor:** cuenta en central.sonatype.com con login de GitHub, namespace `io.github.frandercc1234` verificado, token de usuario y llave GPG publicada en un servidor de llaves. Si no está listo, publicar primero solo el release de GitHub y dejar Maven Central para después; el resto del proyecto no depende de esto.
 - **Criterio:** `v0.1.0` visible en Maven Central (o release de GitHub con `fe.jar` si Maven Central queda pendiente).
 - **Verificar:** `gh release view v0.1.0` y, si aplica, la búsqueda del artefacto en central.sonatype.com.

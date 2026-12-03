@@ -55,6 +55,11 @@ public final class Mensajes {
         return new Hallazgo(reglaId, severidad, ubicacion, mensaje, texto(base + ".comoCorregir"), referencia);
     }
 
+    /** Texto de la clave, o {@code null} si no existe. */
+    public static String textoOpcional(String clave) {
+        return TEXTOS.getProperty(clave);
+    }
+
     public static String texto(String clave) {
         String valor = TEXTOS.getProperty(clave);
         if (valor == null) {

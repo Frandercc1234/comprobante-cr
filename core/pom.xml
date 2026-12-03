@@ -42,6 +42,32 @@
                     <excludedGroups>${grupos.excluidos}</excludedGroups>
                 </configuration>
             </plugin>
+            <!-- Genera core/target/reglas.json (catálogo de reglas) en la fase package. La web lo copia a
+                 web/src/data/reglas.json y la API lo sirve; lo produce ExportadorCatalogo, que falla si a una
+                 regla le falta texto o referencia. Va por exec:java (sin proceso aparte) con el classpath
+                 del módulo; la ruta de salida llega como propiedad del sistema, no como argumento. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>exportar-catalogo</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>io.github.frandercc1234.comprobantecr.reglas.ExportadorCatalogo</mainClass>
+                            <systemProperties>
+                                <systemProperty>
+                                    <key>reglas.salida</key>
+                                    <value>${project.build.directory}/reglas.json</value>
+                                </systemProperty>
+                            </systemProperties>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 </project>
