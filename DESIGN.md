@@ -67,7 +67,7 @@ Antes de dar por terminada cualquier pantalla, revisar que no tenga ninguna de e
 
 ## 6. Composición
 
-- Página principal = herramienta. Encabezado delgado de una línea: nombre, conjunto de reglas vigente (`4.4-2026-05`) y enlaces a Reglas y Acerca.
+- Página principal = herramienta. Encabezado delgado de una línea: nombre, conjunto de reglas vigente (por ejemplo `4.4-2026-04`; el encabezado lo lee de `reglas.json`, nunca se escribe a mano) y enlaces a Reglas y Acerca.
 - Escritorio (desde 1024 px): documento al centro y margen de anotaciones a la derecha, de unos 360 px. Columna izquierda estrecha con los ejemplos y el botón Validar.
 - Móvil (375 px): documento arriba, anotaciones debajo como lista numerada que remite a la línea ("L. 12"). Botón Validar fijo abajo.
 - Grilla de 8 px. Bordes de 1 px. Radios de 2 a 4 px como máximo.
