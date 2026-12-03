@@ -14,3 +14,9 @@ node_modules/
 # Grafo de Graphify: solo se commitea el reporte de arquitectura
 graphify-out/*
 !graphify-out/GRAPH_REPORT.md
+
+# Configuración local de Claude Code (hooks con rutas de esta máquina)
+.claude/settings.local.json
+
+# Skill sin licencia de redistribución: instalada en local, no en el repo (ver docs/skills.md)
+.claude/skills/next-best-practices/

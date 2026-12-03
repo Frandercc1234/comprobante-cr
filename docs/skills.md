@@ -18,6 +18,15 @@ Total: 11 skills (find-skills y 10 elegidas con ella). Aprobadas por el autor el
 | `github-actions-hardening` | github/awesome-copilot | `248b8a4` | Permisos mínimos y acciones fijadas por SHA en `ci.yml` y `release.yml`. | 1, 17, 19 |
 | `security-review` | getsentry/skills | `a582c51` | Revisión de seguridad OWASP: XXE, CORS, logs, Docker. | 2, 10, 12, 17 |
 
+## Licencias
+
+- Diez de las once skills se redistribuyen en `.claude/skills/` bajo la licencia de su repositorio de origen (MIT o Apache-2.0). Los textos están en `.claude/skills/THIRD-PARTY-LICENSES.md`; `security-review` trae su propio `LICENSE`.
+- **`next-best-practices` no está en el repositorio.** Su origen (`vercel-labs/openreview`, que a su vez la tomó de `vercel-labs/next-skills`) no tiene archivo de licencia; solo el README de openreview dice "MIT". Sin una licencia clara no se redistribuye: está en `.gitignore` y queda registrada en `skills-lock.json` y en esta tabla. Para instalarla en otra máquina:
+
+  ```
+  npx -y skills add vercel-labs/openreview --skill next-best-practices --agent claude-code
+  ```
+
 ## Notas
 
 - **`DESIGN.md` manda** sobre cualquier sugerencia de `impeccable` o `emil-design-eng` (por ejemplo, la escala al presionar botones o el blur en transiciones solo se aplican si no contradicen `DESIGN.md`).

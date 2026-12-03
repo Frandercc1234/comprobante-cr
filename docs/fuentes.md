@@ -1,6 +1,6 @@
 # Fuentes oficiales
 
-Documentos del Ministerio de Hacienda de Costa Rica que usa este proyecto, con su hash para detectar cambios. **Ninguno se copia al repositorio** (ver "Condiciones de uso" y [ADR 0001](adr/0001-descarga-de-esquemas-en-primer-uso.md)).
+Documentos del Ministerio de Hacienda de Costa Rica que usa este proyecto, con su hash para detectar cambios. **Ninguno se copia al repositorio** (ver "Condiciones de uso" y [ADR 0002](adr/0002-xsd-vigentes-desde-hacienda-go-cr.md), que reemplaza al [ADR 0001](adr/0001-descarga-de-esquemas-en-primer-uso.md)).
 
 Fecha de consulta de todo este documento: **2026-12-02**.
 
@@ -15,7 +15,15 @@ El aviso oficial de la última actualización ("Actualización de los Anexos y E
 - Anexos y Estructuras **4.4**, con **bitácora de ajustes al 22/04/2026** (la más reciente dentro del documento). Obligatoria desde el 01/11/2026, según el aviso oficial.
 - El PDF del Anexo tiene `Last-Modified` 13/05/2026. La publicación no trae una bitácora nueva: el último bloque de cambios sigue siendo el del 22/04/2026.
 - Los cuatro XSD usados tienen `Last-Modified` 22/04/2026, la misma fecha de la bitácora.
-- **Id del conjunto de reglas: `4.4-2026-04`**, derivado de la bitácora del 22/04/2026. Reemplaza al `4.4-2026-05` que el blueprint usaba como ejemplo.
+- **Id del conjunto de reglas: `4.4-2026-04`**, derivado de la bitácora del 22/04/2026. Reemplaza al `4.4-2026-05` que el blueprint usaba como ejemplo. Este conjunto apunta a los SHA-256 de los cuatro XSD de la tabla siguiente.
+
+## De dónde se descargan los XSD
+
+`core` descarga los XSD vigentes de las URLs de `www.hacienda.go.cr/docs/` de la tabla, que son las que enlaza la OVi (ver [ADR 0002](adr/0002-xsd-vigentes-desde-hacienda-go-cr.md)).
+
+**El CDN no tiene la versión vigente.** En `https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/` se publican `FacturaElectronica.xsd`, `NotaDebitoElectronica.xsd`, `NotaCreditoElectronica.xsd` y `TiqueteElectronico.xsd` con `Last-Modified` 07/10/2025 y hashes distintos. Comparados con los vigentes, les falta lo de la bitácora del 22/04/2026: el `ClaveType` exige solo dígitos (`\d{50}`) en vez de `[a-zA-Z0-9]{50}`, y faltan los códigos de referencia 13 a 16 y los tipos de documento de referencia 19 y 20. No se usan.
+
+**Acceso desde Java (2026-12-02).** `www.hacienda.go.cr` respondió HTTP 400 a todas las peticiones del `HttpClient` de Java 21 con User-Agent por defecto, con un User-Agent de navegador y con `comprobante-cr/0.1` a secas, por HTTP/2 y por HTTP/1.1 (34 intentos). Con `comprobante-cr/0.1 (+https://github.com/Frandercc1234/comprobante-cr)` respondió 200 con el hash correcto en los 22 intentos hechos sobre los cuatro XSD. El criterio del servidor no está documentado y puede cambiar.
 
 ## Documentos
 

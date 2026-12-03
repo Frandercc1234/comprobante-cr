@@ -1,6 +1,6 @@
 # ADR 0001: Descarga de los esquemas de Hacienda en el primer uso
 
-- Estado: aceptada
+- Estado: reemplazada por [ADR 0002](0002-xsd-vigentes-desde-hacienda-go-cr.md)
 - Fecha: 2026-12-02
 - Decidió: el autor, tras el paso 0
 
