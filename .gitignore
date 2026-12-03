@@ -1,0 +1,16 @@
+# Secretos y entornos locales
+.env
+*.env.local
+
+# Llaves de firma: nunca en el repo
+*.p12
+*.pfx
+
+# Builds
+target/
+node_modules/
+.next/
+
+# Grafo de Graphify: solo se commitea el reporte de arquitectura
+graphify-out/*
+!graphify-out/GRAPH_REPORT.md
