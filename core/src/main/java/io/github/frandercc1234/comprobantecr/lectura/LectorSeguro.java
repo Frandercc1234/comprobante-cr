@@ -49,10 +49,30 @@ public final class LectorSeguro {
     private static final SAXParserFactory FABRICA_DETECTOR = fabricaSax(false);
     private static final DocumentBuilderFactory FABRICA_DOM = fabricaDom();
 
+    /**
+     * Tamaño máximo por defecto del XML: 10 MiB. Un comprobante real pesa decenas de KB; el DOM ocupa
+     * varias veces el tamaño del archivo, así que el tope evita agotar la memoria con un archivo enorme.
+     */
+    public static final long TAMANO_MAXIMO_POR_DEFECTO = 10L * 1024 * 1024;
+
+    static final String REFERENCIA_TAMANO = "Límite de lectura de comprobante-cr (no proviene del Anexo)";
+
     private LectorSeguro() {}
 
     public static Lectura leer(byte[] xml) {
+        return leer(xml, TAMANO_MAXIMO_POR_DEFECTO);
+    }
+
+    /** Igual que {@link #leer(byte[])}, pero rechaza (sin parsear) un XML de más de {@code maxBytes} bytes. */
+    public static Lectura leer(byte[] xml, long maxBytes) {
+        if (maxBytes <= 0) {
+            throw new IllegalArgumentException("El tamaño máximo debe ser mayor que cero");
+        }
         byte[] contenido = xml == null ? new byte[0] : xml;
+        if (contenido.length > maxBytes) {
+            return fallida(Mensajes.hallazgo("XML-TAMANO", Severidad.ERROR, null, REFERENCIA_TAMANO,
+                    String.valueOf(contenido.length), String.valueOf(maxBytes)));
+        }
         SAXParser parser = crearParser(FABRICA_ESTRICTA);
         Document documento = crearDocumentoVacio();
         MapaLineas mapa = new MapaLineas();

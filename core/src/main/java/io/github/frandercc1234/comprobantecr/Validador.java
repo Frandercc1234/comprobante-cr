@@ -26,9 +26,19 @@ public final class Validador {
 
     /** Nulo cuando se arma sin el paso XSD (solo pruebas internas). */
     private final ValidadorXsd validadorXsd;
+    private final long tamanoMaximo;
 
-    private Validador(ValidadorXsd validadorXsd) {
+    private Validador(ValidadorXsd validadorXsd, long tamanoMaximo) {
         this.validadorXsd = validadorXsd;
+        this.tamanoMaximo = tamanoMaximo;
+    }
+
+    /** Copia de este validador que rechaza XML de más de {@code maxBytes} bytes (por defecto 10 MiB). */
+    public Validador conTamanoMaximo(long maxBytes) {
+        if (maxBytes <= 0) {
+            throw new IllegalArgumentException("El tamaño máximo debe ser mayor que cero");
+        }
+        return new Validador(validadorXsd, maxBytes);
     }
 
     /** Valida con los esquemas del cargador por defecto ({@link CargadorEsquemas#porDefecto()}). */
@@ -38,18 +48,18 @@ public final class Validador {
 
     /** Valida con los esquemas de un cargador propio, por ejemplo uno con directorio manual de XSD. */
     public static Validador con(CargadorEsquemas cargador) {
-        return new Validador(new ValidadorXsd(cargador));
+        return new Validador(new ValidadorXsd(cargador), LectorSeguro.TAMANO_MAXIMO_POR_DEFECTO);
     }
 
     /** Sin el paso XSD: para pruebas de los pasos anteriores que no deben depender de la red. */
     static Validador sinXsd() {
-        return new Validador(null);
+        return new Validador(null, LectorSeguro.TAMANO_MAXIMO_POR_DEFECTO);
     }
 
     public Resultado validar(byte[] xml) {
         long inicio = System.nanoTime();
 
-        Lectura lectura = LectorSeguro.leer(xml);
+        Lectura lectura = LectorSeguro.leer(xml, tamanoMaximo);
         if (!lectura.exitosa()) {
             return resultado(null, lectura.hallazgos(), inicio);
         }
