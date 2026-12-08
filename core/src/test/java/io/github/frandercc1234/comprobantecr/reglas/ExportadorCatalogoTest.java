@@ -49,11 +49,17 @@ class ExportadorCatalogoTest {
         assertThat(lista).extracting(r -> ((Map<String, Object>) r).get("id")).containsExactly(
                 "CABYS-FORMATO", "CLAVE-CONSECUTIVO", "CLAVE-DIGITOS", "CLAVE-EMISOR", "CLAVE-FECHA", "CLAVE-PAIS",
                 "CLAVE-SITUACION", "CONDICION-VENTA", "CONDICION-VENTA-13", "CONSEC-FORMATO", "CONSEC-TIPO",
-                "CORREO-FORMATO", "FECHA-FORMATO", "FECHA-FUTURA", "IDENT-FORMATO", "MEDIO-PAGO",
-                "MONEDA-TIPO-CAMBIO", "OTROS-CARGOS", "REFERENCIA-DATOS", "TELEFONO-FORMATO", "VALOR-POSITIVO");
+                "CORREO-FORMATO", "FECHA-FORMATO", "FECHA-FUTURA", "IDENT-FORMATO", "LINEA-BASE-IMPONIBLE",
+                "LINEA-DESCUENTO", "LINEA-EXONERACION", "LINEA-IMPUESTO", "LINEA-IMPUESTO-NETO", "LINEA-MONTO-TOTAL",
+                "LINEA-SUBTOTAL", "LINEA-TARIFA-CODIGO", "LINEA-TOTAL", "MEDIO-PAGO", "MONEDA-TIPO-CAMBIO",
+                "OTROS-CARGOS", "REFERENCIA-DATOS", "RESUMEN-COMPROBANTE", "RESUMEN-DESCUENTOS",
+                "RESUMEN-DESGLOSE-IMPUESTO", "RESUMEN-EXONERACION", "RESUMEN-IMPUESTO", "RESUMEN-IMPUESTO-ASUMIDO",
+                "RESUMEN-OTROS-CARGOS", "RESUMEN-TOTALES-VENTA", "RESUMEN-VENTA-NETA", "TELEFONO-FORMATO",
+                "VALOR-POSITIVO");
+        assertThat(lista).hasSize(39);
         Set<String> propias = Set.of("CONSEC-FORMATO", "FECHA-FUTURA");
-        Set<String> advertencias =
-                Set.of("CONSEC-FORMATO", "FECHA-FUTURA", "CONDICION-VENTA-13", "TELEFONO-FORMATO");
+        Set<String> advertencias = Set.of("CONSEC-FORMATO", "FECHA-FUTURA", "CONDICION-VENTA-13",
+                "TELEFONO-FORMATO", "LINEA-EXONERACION", "RESUMEN-EXONERACION");
         assertThat(lista).allSatisfy(r -> {
             Map<String, Object> regla = (Map<String, Object>) r;
             assertThat(regla)

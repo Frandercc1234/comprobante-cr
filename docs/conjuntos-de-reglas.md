@@ -37,7 +37,7 @@ Reglas para mantener este archivo:
 - `CABYS-FORMATO`: incluye los códigos de componentes de surtido.
 - `MEDIO-PAGO`: verifica presencia según la condición de venta y campos condicionales, no el catálogo.
 - `LINEA-IMPUESTO`: fórmula según el código de impuesto, no solo base por tarifa.
-- `RESUMEN-TOTALES-VENTA`: fórmulas exactas por servicio y mercancía; la parte con exoneración pasa a `RESUMEN-EXONERACION`.
+- `RESUMEN-TOTALES-VENTA`: fórmulas exactas por servicio y mercancía; con exoneración, el reparto pasa a `RESUMEN-EXONERACION` y aquí queda la suma de gravado más exonerado.
 - `RESUMEN-COMPROBANTE`: fórmula exacta y cuadre con los medios de pago.
 - `FIRMA-PRESENTE`: **pasa de ADVERTENCIA a ERROR**, reemplaza al error XSD de firma faltante y se desactiva con la opción "sin firma".
 - `FIRMA-INTEGRIDAD`: agrega los algoritmos permitidos y acepta C14N 20010315 y exc-c14n.
@@ -53,6 +53,21 @@ Reglas para mantener este archivo:
 - El código de referencia 02 tiene significados distintos en el Anexo (corrección de monto, nota 9, p.73) y en la documentación de los XSD (corrección de texto). Ninguna regla depende de él; la nota de débito de ejemplo usa el código 04.
 - El código de condición de venta 13 aparece habilitado y restringido en dos lugares del Anexo; se reporta como advertencia.
 - Detalle de todas las discrepancias en `catalogo-reglas.md` §6.
+
+### Precisiones de las reglas de cálculo
+
+Se apartan del catálogo contrastado o lo concretan, para no rechazar comprobantes legítimos. El detalle está en `catalogo-reglas.md` (paso 8 y §7).
+
+- En el desglose de impuestos puede faltar un par cuyo monto es cero en todas las líneas.
+- Con impuesto asumido en parte, o cobrado en fábrica (01), el desglose admite cualquier monto entre cero y el neto.
+- En las bebidas del impuesto 05 vale el cociente redondeado a 5 decimales antes de multiplicar.
+- Un total condicional que no viene en el resumen cuenta como cero.
+- Una línea que no se puede clasificar vuelve rango el total de venta, en lugar de apagar la comparación.
+- Con exoneraciones, que gravado más exonerado sumen las líneas gravadas es ERROR; cómo se reparte sigue siendo advertencia.
+- La tolerancia de esas dos comparaciones crece con la cantidad de líneas exoneradas.
+- La regalía o bonificación con IVA cobrado al cliente (descuento 02) también admite `MontoTotal` como base.
+- En líneas exentas o no sujetas se acepta base imponible cero (criterio propio).
+- No se comparan: base editable (impuesto 07 o fábrica 01), impuestos sin fórmula (02 y 99), impuestos con `MontoExportacion`, la base y el código de tarifa de líneas con surtido, ni sumas con un sumando ausente o ilegible.
 
 ### Pendientes para la segunda versión
 

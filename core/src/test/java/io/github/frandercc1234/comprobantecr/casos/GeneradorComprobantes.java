@@ -6,7 +6,11 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -15,6 +19,9 @@ import java.util.Random;
  * <p>Es determinista: la misma semilla y la misma cantidad de líneas dan el mismo XML byte a byte. No lee
  * el reloj ni usa azar sin semilla. Todos los datos son ficticios: identificaciones inventadas, nombres
  * de ejemplo y correos en dominios reservados (RFC 2606).
+ *
+ * <p>Por defecto las líneas son al azar, en colones y al IVA general. Con {@link #detalle} se arman otros
+ * casos (exoneración, impuestos específicos, surtido...) y el resumen se calcula a partir de ellas.
  *
  * <p><b>La firma es de relleno.</b> Los XSD exigen un {@code ds:Signature}; el que se incluye tiene la
  * estructura mínima que el esquema acepta y valores ficticios (base64 de ceros). No verifica contra nada:
@@ -32,14 +39,10 @@ public final class GeneradorComprobantes {
     private static final String IDENTIFICACION_RECEPTOR = "100000000";
     private static final String PROVEEDOR_SISTEMAS = "3102000000";
     private static final String CODIGO_ACTIVIDAD = "471101";
-    private static final String CABYS_EJEMPLO = "1234567890123";
     private static final String SUCURSAL = "001";
     private static final String TERMINAL = "00001";
     /** Situación 1: comprobante normal (Anexo 4.4, nota 3). */
     private static final String SITUACION_NORMAL = "1";
-    /** Código de tarifa IVA 08: tarifa general 13 % (Anexo 4.4, nota 8.1). */
-    private static final String CODIGO_TARIFA_GENERAL = "08";
-    private static final BigDecimal TARIFA_GENERAL = new BigDecimal("13.00");
     private static final BigDecimal PORCENTAJE_DESCUENTO = new BigDecimal("0.10");
     private static final int DECIMALES_DINERO = 5;
     private static final String ZONA = "-06:00";
@@ -50,6 +53,12 @@ public final class GeneradorComprobantes {
     private final TipoComprobante tipo;
     private long semilla = SEMILLA_CASOS;
     private int lineas = LINEAS_CASOS;
+    private List<LineaCaso> detalle;
+    private String moneda = "CRC";
+    private BigDecimal tipoCambio = BigDecimal.ONE;
+    private final List<BigDecimal> cargos = new ArrayList<>();
+    private BigDecimal ivaDevuelto;
+    private BigDecimal montoSegundoMedio;
 
     private GeneradorComprobantes(TipoComprobante tipo) {
         this.tipo = tipo;
@@ -81,6 +90,35 @@ public final class GeneradorComprobantes {
         return this;
     }
 
+    /** Usa estas líneas en lugar de las generadas al azar. */
+    public GeneradorComprobantes detalle(LineaCaso... lineasDeDetalle) {
+        this.detalle = List.of(lineasDeDetalle);
+        return this;
+    }
+
+    public GeneradorComprobantes moneda(String codigo, String cambio) {
+        this.moneda = codigo;
+        this.tipoCambio = new BigDecimal(cambio);
+        return this;
+    }
+
+    /** Agrega un nodo OtrosCargos con ese monto. */
+    public GeneradorComprobantes cargo(String monto) {
+        cargos.add(new BigDecimal(monto));
+        return this;
+    }
+
+    public GeneradorComprobantes ivaDevuelto(String monto) {
+        this.ivaDevuelto = new BigDecimal(monto);
+        return this;
+    }
+
+    /** Dos medios de pago: este monto con tarjeta y el resto en efectivo. */
+    public GeneradorComprobantes conTarjeta(String monto) {
+        this.montoSegundoMedio = new BigDecimal(monto);
+        return this;
+    }
+
     public byte[] generarBytes() {
         return generar().getBytes(StandardCharsets.UTF_8);
     }
@@ -95,7 +133,10 @@ public final class GeneradorComprobantes {
         String consecutivo = consecutivo(tipo, numero);
         String clave = clave(fecha, consecutivo, codigoSeguridad);
 
-        Lineas detalle = new Lineas(lineas, azar);
+        List<Calculada> calculadas = new ArrayList<>();
+        for (LineaCaso linea : detalle != null ? detalle : alAzar(azar)) {
+            calculadas.add(new Calculada(linea));
+        }
 
         Xml x = new Xml();
         x.abrir(tipo.elementoRaiz(), "xmlns=\"" + tipo.namespace() + "\"");
@@ -110,9 +151,18 @@ public final class GeneradorComprobantes {
         }
         x.texto("CondicionVenta", "01");
         x.abrir("DetalleServicio");
-        detalle.escribir(x);
+        for (int i = 0; i < calculadas.size(); i++) {
+            calculadas.get(i).escribir(x, i + 1);
+        }
         x.cerrar();
-        resumen(x, detalle);
+        for (BigDecimal cargo : cargos) {
+            x.abrir("OtrosCargos");
+            x.texto("TipoDocumentoOC", "06");
+            x.texto("Detalle", "Cargo de ejemplo");
+            x.texto("MontoCargo", dinero(cargo));
+            x.cerrar();
+        }
+        resumen(x, calculadas);
         if (tipo == TipoComprobante.NOTA_DEBITO || tipo == TipoComprobante.NOTA_CREDITO) {
             referencia(x, fecha, hora, numero, codigoSeguridad);
         }
@@ -172,29 +222,115 @@ public final class GeneradorComprobantes {
         x.cerrar();
     }
 
-    private void resumen(Xml x, Lineas d) {
-        BigDecimal ventaNeta = d.totalVenta.subtract(d.totalDescuentos);
+    /** La segunda línea (si existe) lleva un descuento del 10 %. */
+    private List<LineaCaso> alAzar(Random azar) {
+        List<LineaCaso> generadas = new ArrayList<>();
+        for (int i = 0; i < lineas; i++) {
+            long unidades = 1 + azar.nextInt(5);
+            long precio = 1000 + azar.nextInt(90_000);
+            LineaCaso linea = LineaCaso.de(Long.toString(unidades), Long.toString(precio));
+            if (i == 1) {
+                BigDecimal descuento = BigDecimal.valueOf(unidades * precio).multiply(PORCENTAJE_DESCUENTO);
+                // Código de descuento 06: promocional (Anexo 4.4, nota 20).
+                linea.descuento(dinero(descuento), "06");
+            }
+            generadas.add(linea);
+        }
+        return generadas;
+    }
+
+    /** Totales por categoría, en el orden de los elementos del resumen. */
+    private static final String[][] CATEGORIAS = {
+            {"TotalServGravados", "TotalServExentos", "TotalServExonerado", "TotalServNoSujeto"},
+            {"TotalMercanciasGravadas", "TotalMercanciasExentas", "TotalMercExonerada", "TotalMercNoSujeta"}};
+    private static final String[] GENERALES = {"TotalGravado", "TotalExento", "TotalExonerado", "TotalNoSujeto"};
+    private static final int GRAVADO = 0;
+    private static final int EXENTO = 1;
+    private static final int EXONERADO = 2;
+    private static final int NO_SUJETO = 3;
+
+    private void resumen(Xml x, List<Calculada> calculadas) {
+        BigDecimal[][] categorias = new BigDecimal[2][4];
+        for (BigDecimal[] fila : categorias) {
+            java.util.Arrays.fill(fila, BigDecimal.ZERO);
+        }
+        Map<List<String>, BigDecimal> desglose = new LinkedHashMap<>();
+        BigDecimal descuentos = BigDecimal.ZERO;
+        BigDecimal impuesto = BigDecimal.ZERO;
+        BigDecimal asumido = BigDecimal.ZERO;
+        for (Calculada c : calculadas) {
+            int clase = c.linea.cabys.charAt(0) >= '5' ? 0 : 1;
+            int categoria = c.categoria();
+            if (!(categoria == GRAVADO && "02".equals(c.linea.ivaCobradoFabrica))) {
+                BigDecimal exonerada = c.parteExonerada();
+                categorias[clase][categoria] = categorias[clase][categoria].add(c.montoTotal.subtract(exonerada));
+                categorias[clase][EXONERADO] = categorias[clase][EXONERADO].add(exonerada);
+            }
+            c.desglosar(desglose);
+            descuentos = descuentos.add(c.descuentos);
+            impuesto = impuesto.add(c.neto);
+            asumido = asumido.add(c.asumido);
+        }
+
         x.abrir("ResumenFactura");
         x.abrir("CodigoTipoMoneda");
-        x.texto("CodigoMoneda", "CRC");
-        x.texto("TipoCambio", dinero(BigDecimal.ONE));
+        x.texto("CodigoMoneda", moneda);
+        x.texto("TipoCambio", dinero(tipoCambio));
         x.cerrar();
-        x.texto("TotalMercanciasGravadas", dinero(d.totalVenta));
-        x.texto("TotalGravado", dinero(d.totalVenta));
-        x.texto("TotalVenta", dinero(d.totalVenta));
-        x.texto("TotalDescuentos", dinero(d.totalDescuentos));
+        BigDecimal venta = BigDecimal.ZERO;
+        for (int clase = 0; clase < 2; clase++) {
+            for (int categoria = 0; categoria < 4; categoria++) {
+                siNoEsCero(x, CATEGORIAS[clase][categoria], categorias[clase][categoria]);
+                venta = venta.add(categorias[clase][categoria]);
+            }
+        }
+        for (int categoria = 0; categoria < 4; categoria++) {
+            siNoEsCero(x, GENERALES[categoria], categorias[0][categoria].add(categorias[1][categoria]));
+        }
+        BigDecimal ventaNeta = venta.subtract(descuentos);
+        x.texto("TotalVenta", dinero(venta));
+        x.texto("TotalDescuentos", dinero(descuentos));
         x.texto("TotalVentaNeta", dinero(ventaNeta));
-        x.abrir("TotalDesgloseImpuesto");
-        x.texto("Codigo", "01");
-        x.texto("CodigoTarifaIVA", CODIGO_TARIFA_GENERAL);
-        x.texto("TotalMontoImpuesto", dinero(d.totalImpuesto));
+        desglose.forEach((par, total) -> {
+            x.abrir("TotalDesgloseImpuesto");
+            x.texto("Codigo", par.get(0));
+            if (!par.get(1).isEmpty()) {
+                x.texto("CodigoTarifaIVA", par.get(1));
+            }
+            x.texto("TotalMontoImpuesto", dinero(total));
+            x.cerrar();
+        });
+        x.texto("TotalImpuesto", dinero(impuesto));
+        siNoEsCero(x, "TotalImpAsumEmisorFabrica", asumido);
+        BigDecimal otros = cargos.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal comprobante = ventaNeta.add(impuesto).add(otros);
+        if (ivaDevuelto != null) {
+            x.texto("TotalIVADevuelto", dinero(ivaDevuelto));
+            comprobante = comprobante.subtract(ivaDevuelto);
+        }
+        if (!cargos.isEmpty()) {
+            x.texto("TotalOtrosCargos", dinero(otros));
+        }
+        if (montoSegundoMedio != null) {
+            medio(x, "02", montoSegundoMedio);
+            medio(x, "01", comprobante.subtract(montoSegundoMedio));
+        } else {
+            medio(x, "01", comprobante);
+        }
+        x.texto("TotalComprobante", dinero(comprobante));
         x.cerrar();
-        x.texto("TotalImpuesto", dinero(d.totalImpuesto));
+    }
+
+    private static void siNoEsCero(Xml x, String nombre, BigDecimal valor) {
+        if (valor.signum() != 0) {
+            x.texto(nombre, dinero(valor));
+        }
+    }
+
+    private static void medio(Xml x, String tipoMedio, BigDecimal monto) {
         x.abrir("MedioPago");
-        x.texto("TipoMedioPago", "01");
-        x.texto("TotalMedioPago", dinero(ventaNeta.add(d.totalImpuesto)));
-        x.cerrar();
-        x.texto("TotalComprobante", dinero(ventaNeta.add(d.totalImpuesto)));
+        x.texto("TipoMedioPago", tipoMedio);
+        x.texto("TotalMedioPago", dinero(monto));
         x.cerrar();
     }
 
@@ -232,70 +368,258 @@ public final class GeneradorComprobantes {
         return valor.setScale(DECIMALES_DINERO, RoundingMode.HALF_UP).toPlainString();
     }
 
-    /** Líneas de detalle con sus totales. La segunda línea (si existe) lleva un descuento del 10 %. */
-    private static final class Lineas {
-        private final int cantidad;
-        private final long[] unidades;
-        private final long[] precios;
-        BigDecimal totalVenta = BigDecimal.ZERO;
-        BigDecimal totalDescuentos = BigDecimal.ZERO;
-        BigDecimal totalImpuesto = BigDecimal.ZERO;
+    /** Un impuesto con sus montos ya calculados. */
+    private static final class ImpuestoCalculado {
+        final LineaCaso.Impuesto datos;
+        BigDecimal monto = BigDecimal.ZERO;
+        BigDecimal exonerado = BigDecimal.ZERO;
 
-        Lineas(int cantidad, Random azar) {
-            this.cantidad = cantidad;
-            this.unidades = new long[cantidad];
-            this.precios = new long[cantidad];
-            for (int i = 0; i < cantidad; i++) {
-                unidades[i] = 1 + azar.nextInt(5);
-                precios[i] = 1000 + azar.nextInt(90_000);
+        ImpuestoCalculado(LineaCaso.Impuesto datos) {
+            this.datos = datos;
+        }
+
+        boolean esIvaPorTarifa() {
+            return datos.codigo.equals("01") || datos.codigo.equals("07");
+        }
+    }
+
+    /** Una línea con todos sus montos. */
+    private static final class Calculada {
+        final LineaCaso linea;
+        final BigDecimal montoTotal;
+        final BigDecimal descuentos;
+        final BigDecimal subTotal;
+        final BigDecimal base;
+        final List<ImpuestoCalculado> impuestos = new ArrayList<>();
+        final BigDecimal asumido;
+        final BigDecimal neto;
+
+        Calculada(LineaCaso linea) {
+            this.linea = linea;
+            boolean surtido = !linea.componentes.isEmpty();
+            montoTotal = o(linea.montoTotalDeclarado, redondear(linea.cantidad.multiply(linea.precio)));
+            descuentos = linea.descuentos.stream().map(LineaCaso.Descuento::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal subSurtido = linea.componentes.stream().map(Calculada::subTotalDe)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            subTotal = o(linea.subTotalDeclarado,
+                    surtido ? redondear(subSurtido.multiply(linea.cantidad)) : montoTotal.subtract(descuentos));
+
+            if (surtido) {
+                Map<String, BigDecimal> porCodigo = new LinkedHashMap<>();
+                for (LineaCaso.Componente c : linea.componentes) {
+                    porCodigo.merge(c.impuesto().codigo, montoDe(c), BigDecimal::add);
+                }
+                porCodigo.forEach((codigo, suma) -> {
+                    ImpuestoCalculado i = new ImpuestoCalculado(LineaCaso.Impuesto.de(codigo));
+                    i.monto = redondear(suma.multiply(linea.cantidad));
+                    impuestos.add(i);
+                });
+                // Impuestos agregados a mano en la línea (por ejemplo, para exonerar).
+                for (LineaCaso.Impuesto datos : linea.impuestos) {
+                    impuestos.removeIf(i -> i.datos.codigo.equals(datos.codigo));
+                    ImpuestoCalculado i = new ImpuestoCalculado(datos);
+                    i.monto = redondear(porCodigo.get(datos.codigo).multiply(linea.cantidad));
+                    impuestos.add(i);
+                }
+            } else {
+                List<LineaCaso.Impuesto> datos =
+                        linea.impuestos.isEmpty() ? List.of(LineaCaso.Impuesto.iva()) : linea.impuestos;
+                datos.forEach(d -> impuestos.add(new ImpuestoCalculado(d)));
+                for (ImpuestoCalculado i : impuestos) {
+                    if (!i.esIvaPorTarifa()) {
+                        i.monto = o(i.datos.montoDeclarado, especifico(i.datos));
+                    }
+                }
+            }
+            BigDecimal enLaBase = impuestos.stream()
+                    .filter(i -> List.of("02", "04", "05", "12").contains(i.datos.codigo))
+                    .map(i -> i.monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            base = o(linea.baseDeclarada, subTotal.add(enLaBase));
+            boolean regalia = linea.descuentos.stream()
+                    .anyMatch(d -> d.codigo().equals("01") || d.codigo().equals("03"));
+            for (ImpuestoCalculado i : impuestos) {
+                if (!surtido && i.esIvaPorTarifa()) {
+                    BigDecimal sobre = regalia && i.datos.codigo.equals("01") ? montoTotal : base;
+                    BigDecimal calculado = "10".equals(i.datos.codigoTarifa)
+                            ? BigDecimal.ZERO
+                            : redondear(sobre.multiply(i.datos.tarifa).movePointLeft(2));
+                    i.monto = o(i.datos.montoDeclarado, calculado);
+                }
+                if (i.datos.tarifaExonerada != null) {
+                    i.exonerado = o(i.datos.exoneracionDeclarada,
+                            redondear(base.multiply(i.datos.tarifaExonerada).movePointLeft(2)));
+                }
+            }
+            BigDecimal montos = impuestos.stream().map(i -> i.monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            BigDecimal exonerados = impuestos.stream().map(i -> i.exonerado).reduce(BigDecimal.ZERO, BigDecimal::add);
+            asumido = linea.asumirTodo ? montos.subtract(exonerados) : o(linea.asumidoDeclarado, BigDecimal.ZERO);
+            neto = o(linea.netoDeclarado, montos.subtract(exonerados).subtract(asumido));
+        }
+
+        private BigDecimal especifico(LineaCaso.Impuesto d) {
+            return redondear(switch (d.codigo) {
+                case "03" -> d.contenido.multiply(d.porUnidad);
+                case "04" -> linea.cantidad.multiply(d.proporcion).multiply(d.porUnidad);
+                case "05" -> d.jabon
+                        ? linea.cantidad.multiply(d.volumen).multiply(d.porUnidad)
+                        : linea.cantidad.multiply(d.contenido).multiply(d.porUnidad)
+                                .divide(d.volumen, DECIMALES_DINERO, RoundingMode.HALF_UP);
+                case "06" -> linea.cantidad.multiply(d.contenido).multiply(d.porUnidad);
+                case "08" -> d.factor.multiply(subTotal);
+                case "12" -> subTotal.multiply(d.tarifa).movePointLeft(2);
+                default -> BigDecimal.ZERO;
+            });
+        }
+
+        private static BigDecimal subTotalDe(LineaCaso.Componente c) {
+            return redondear(new BigDecimal(c.cantidad()).multiply(new BigDecimal(c.precio())));
+        }
+
+        private static BigDecimal montoDe(LineaCaso.Componente c) {
+            return redondear(subTotalDe(c).multiply(c.impuesto().tarifa).movePointLeft(2));
+        }
+
+        /** Según el código de tarifa del primer IVA; sin uno, gravado. */
+        int categoria() {
+            List<LineaCaso.Impuesto> datos = linea.componentes.isEmpty()
+                    ? impuestos.stream().map(i -> i.datos).toList()
+                    : linea.componentes.stream().map(LineaCaso.Componente::impuesto).toList();
+            for (LineaCaso.Impuesto d : datos) {
+                if (d.codigoTarifa != null) {
+                    return switch (d.codigoTarifa) {
+                        case "01", "11" -> NO_SUJETO;
+                        case "10" -> EXENTO;
+                        default -> GRAVADO;
+                    };
+                }
+            }
+            return GRAVADO;
+        }
+
+        BigDecimal parteExonerada() {
+            for (ImpuestoCalculado i : impuestos) {
+                if (i.datos.tarifaExonerada != null && i.datos.codigo.equals("01") && i.monto.signum() > 0) {
+                    return montoTotal.multiply(i.exonerado).divide(i.monto, DECIMALES_DINERO, RoundingMode.HALF_UP);
+                }
+            }
+            return BigDecimal.ZERO;
+        }
+
+        void desglosar(Map<List<String>, BigDecimal> desglose) {
+            if (!linea.componentes.isEmpty()) {
+                for (LineaCaso.Componente c : linea.componentes) {
+                    sumar(desglose, c.impuesto(), redondear(montoDe(c).multiply(linea.cantidad)));
+                }
+                return;
+            }
+            for (ImpuestoCalculado i : impuestos) {
+                sumar(desglose, i.datos, i.monto.subtract(i.exonerado));
             }
         }
 
-        void escribir(Xml x) {
-            for (int i = 0; i < cantidad; i++) {
-                BigDecimal unidadesLinea = BigDecimal.valueOf(unidades[i]);
-                BigDecimal precio = BigDecimal.valueOf(precios[i]).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP);
-                BigDecimal montoTotal = (unidadesLinea.multiply(precio)).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP);
-                boolean conDescuento = i == 1;
-                BigDecimal descuento = conDescuento
-                        ? montoTotal.multiply(PORCENTAJE_DESCUENTO).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP)
-                        : BigDecimal.ZERO;
-                BigDecimal subTotal = montoTotal.subtract(descuento);
-                BigDecimal impuesto = subTotal.multiply(TARIFA_GENERAL).movePointLeft(2)
-                        .setScale(DECIMALES_DINERO, RoundingMode.HALF_UP);
+        private void sumar(Map<List<String>, BigDecimal> desglose, LineaCaso.Impuesto d, BigDecimal monto) {
+            boolean conTarifa = (d.codigo.equals("01") || d.codigo.equals("07")) && d.codigoTarifa != null;
+            desglose.merge(List.of(d.codigo, conTarifa ? d.codigoTarifa : ""),
+                    linea.asumirTodo ? BigDecimal.ZERO : monto, BigDecimal::add);
+        }
 
-                x.abrir("LineaDetalle");
-                x.texto("NumeroLinea", Integer.toString(i + 1));
-                x.texto("CodigoCABYS", CABYS_EJEMPLO);
-                x.texto("Cantidad", unidadesLinea.setScale(3).toPlainString());
-                x.texto("UnidadMedida", "Unid");
-                x.texto("Detalle", "Producto de ejemplo " + (i + 1));
-                x.texto("PrecioUnitario", dinero(precio));
-                x.texto("MontoTotal", dinero(montoTotal));
-                if (conDescuento) {
-                    x.abrir("Descuento");
-                    x.texto("MontoDescuento", dinero(descuento));
-                    // Código de descuento 06: promocional (Anexo 4.4, nota 20).
-                    x.texto("CodigoDescuento", "06");
-                    x.cerrar();
-                }
-                x.texto("SubTotal", dinero(subTotal));
-                x.texto("BaseImponible", dinero(subTotal));
-                x.abrir("Impuesto");
-                x.texto("Codigo", "01");
-                x.texto("CodigoTarifaIVA", CODIGO_TARIFA_GENERAL);
-                x.texto("Tarifa", TARIFA_GENERAL.toPlainString());
-                x.texto("Monto", dinero(impuesto));
+        void escribir(Xml x, int numero) {
+            x.abrir("LineaDetalle");
+            x.texto("NumeroLinea", Integer.toString(numero));
+            x.texto("CodigoCABYS", linea.cabys);
+            x.texto("Cantidad", linea.cantidad.setScale(3).toPlainString());
+            x.texto("UnidadMedida", "Unid");
+            x.texto("Detalle", "Producto de ejemplo " + numero);
+            if (!linea.componentes.isEmpty()) {
+                x.abrir("DetalleSurtido");
+                linea.componentes.forEach(c -> componente(x, c));
                 x.cerrar();
-                x.texto("ImpuestoAsumidoEmisorFabrica", dinero(BigDecimal.ZERO));
-                x.texto("ImpuestoNeto", dinero(impuesto));
-                x.texto("MontoTotalLinea", dinero(subTotal.add(impuesto)));
-                x.cerrar();
-
-                totalVenta = totalVenta.add(montoTotal);
-                totalDescuentos = totalDescuentos.add(descuento);
-                totalImpuesto = totalImpuesto.add(impuesto);
             }
+            x.texto("PrecioUnitario", dinero(linea.precio));
+            x.texto("MontoTotal", dinero(montoTotal));
+            for (LineaCaso.Descuento d : linea.descuentos) {
+                x.abrir("Descuento");
+                x.texto("MontoDescuento", dinero(d.monto()));
+                x.texto("CodigoDescuento", d.codigo());
+                x.cerrar();
+            }
+            x.texto("SubTotal", dinero(subTotal));
+            if (linea.ivaCobradoFabrica != null) {
+                x.texto("IVACobradoFabrica", linea.ivaCobradoFabrica);
+            }
+            x.texto("BaseImponible", dinero(base));
+            impuestos.forEach(i -> impuesto(x, i));
+            x.texto("ImpuestoAsumidoEmisorFabrica", dinero(asumido));
+            x.texto("ImpuestoNeto", dinero(neto));
+            x.texto("MontoTotalLinea", dinero(subTotal.add(neto)));
+            x.cerrar();
+        }
+
+        private static void impuesto(Xml x, ImpuestoCalculado i) {
+            LineaCaso.Impuesto d = i.datos;
+            x.abrir("Impuesto");
+            x.texto("Codigo", d.codigo);
+            if (d.codigoTarifa != null) {
+                x.texto("CodigoTarifaIVA", d.codigoTarifa);
+            }
+            if (d.tarifa != null) {
+                x.texto("Tarifa", d.tarifa.toPlainString());
+            }
+            if (d.factor != null) {
+                x.texto("FactorCalculoIVA", d.factor.toPlainString());
+            }
+            if (d.porUnidad != null) {
+                x.abrir("DatosImpuestoEspecifico");
+                x.texto("CantidadUnidadMedida", d.contenido.toPlainString());
+                if (d.proporcion != null) {
+                    x.texto("Proporcion", d.proporcion.toPlainString());
+                }
+                if (d.volumen != null) {
+                    x.texto("VolumenUnidadConsumo", d.volumen.toPlainString());
+                }
+                x.texto("ImpuestoUnidad", dinero(d.porUnidad));
+                x.cerrar();
+            }
+            x.texto("Monto", dinero(i.monto));
+            if (d.tarifaExonerada != null) {
+                x.abrir("Exoneracion");
+                x.texto("TipoDocumentoEX1", "04");
+                x.texto("NumeroDocumento", "EXONERACION-DE-EJEMPLO");
+                x.texto("NombreInstitucion", "01");
+                x.texto("FechaEmisionEX", "2026-01-15T10:00:00-06:00");
+                x.texto("TarifaExonerada", d.tarifaExonerada.toPlainString());
+                x.texto("MontoExoneracion", dinero(i.exonerado));
+                x.cerrar();
+            }
+            x.cerrar();
+        }
+
+        private static void componente(Xml x, LineaCaso.Componente c) {
+            BigDecimal total = subTotalDe(c);
+            x.abrir("LineaDetalleSurtido");
+            x.texto("CodigoCABYSSurtido", "1234567890123");
+            x.texto("CantidadSurtido", new BigDecimal(c.cantidad()).setScale(3).toPlainString());
+            x.texto("UnidadMedidaSurtido", "Unid");
+            x.texto("DetalleSurtido", "Componente de ejemplo");
+            x.texto("PrecioUnitarioSurtido", dinero(new BigDecimal(c.precio())));
+            x.texto("MontoTotalSurtido", dinero(total));
+            x.texto("SubTotalSurtido", dinero(total));
+            x.texto("BaseImponibleSurtido", dinero(total));
+            x.abrir("ImpuestoSurtido");
+            x.texto("CodigoImpuestoSurtido", c.impuesto().codigo);
+            x.texto("CodigoTarifaIVASurtido", c.impuesto().codigoTarifa);
+            x.texto("TarifaSurtido", c.impuesto().tarifa.toPlainString());
+            x.texto("MontoImpuestoSurtido", dinero(montoDe(c)));
+            x.cerrar();
+            x.cerrar();
+        }
+
+        private static BigDecimal o(BigDecimal declarado, BigDecimal calculado) {
+            return declarado != null ? declarado : calculado;
+        }
+
+        private static BigDecimal redondear(BigDecimal valor) {
+            return LineaCaso.redondear(valor);
         }
     }
 

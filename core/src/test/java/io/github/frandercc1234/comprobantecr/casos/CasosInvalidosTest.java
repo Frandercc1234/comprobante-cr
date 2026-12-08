@@ -4,6 +4,7 @@ import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
+import io.github.frandercc1234.comprobantecr.casos.LineaCaso.Impuesto;
 import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
@@ -11,6 +12,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.UnaryOperator;
@@ -21,7 +23,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * Un XML inválido por regla en {@code casos/invalidos/<ID>.xml}: la factura de semilla fija con la menor
- * cantidad de mutaciones que dispara esa regla y ninguna otra. Se valida sin exigir firma (ADR 0004).
+ * cantidad de mutaciones que dispara esa regla y ninguna otra. Las de cálculo que necesitan otras líneas
+ * las arman con el generador, que recalcula el resto a partir del valor equivocado. Se valida sin exigir
+ * firma (ADR 0004).
  *
  * <p>Para regenerar los archivos:
  * {@code mvn -pl core test -Dtest=CasosInvalidosTest -Dcasos.regenerar=true}.
@@ -31,6 +35,9 @@ class CasosInvalidosTest {
     private static final Validador VALIDADOR =
             Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
     private static final Path CASOS = Path.of("src", "test", "resources", "casos");
+
+    /** Casos que dan más de un hallazgo de su regla: un reparto equivocado cambia los dos totales. */
+    private static final Map<String, Integer> HALLAZGOS = Map.of("RESUMEN-EXONERACION", 2);
 
     private static final Map<String, UnaryOperator<String>> MUTACIONES = new TreeMap<>(Map.ofEntries(
             // Letra en el código de seguridad (posición 50).
@@ -82,7 +89,68 @@ class CasosInvalidosTest {
             // Venta a crédito con plazo cero.
             entry("VALOR-POSITIVO", xml -> Mutaciones.insertarAntes(
                     Mutaciones.reemplazarTexto(xml, "CondicionVenta", "02"),
-                    "DetalleServicio", "<PlazoCredito>0</PlazoCredito>"))));
+                    "DetalleServicio", "<PlazoCredito>0</PlazoCredito>")),
+            // Cálculos de línea.
+            entry("LINEA-MONTO-TOTAL", xml -> conLineas(linea().declararMontoTotal("2100.00000"))),
+            // Código 99 con CodigoDescuentoOTRO pero sin NaturalezaDescuento.
+            entry("LINEA-DESCUENTO", xml -> Mutaciones.insertarDespues(
+                    Mutaciones.reemplazarTexto(xml, "DetalleServicio/LineaDetalle[2]/Descuento/CodigoDescuento", "99"),
+                    "DetalleServicio/LineaDetalle[2]/Descuento/CodigoDescuento",
+                    "<CodigoDescuentoOTRO>Descuento de ejemplo</CodigoDescuentoOTRO>")),
+            entry("LINEA-SUBTOTAL", xml -> conLineas(linea().declararSubTotal("1900.00000"))),
+            entry("LINEA-BASE-IMPONIBLE", xml -> conLineas(linea().declararBase("2100.00000"))),
+            // Tarifa 13 con el código de la tarifa del 4 %.
+            entry("LINEA-TARIFA-CODIGO", xml -> conLineas(linea().impuesto(Impuesto.iva("04", "13.00")))),
+            entry("LINEA-IMPUESTO", xml -> conLineas(linea().impuesto(Impuesto.iva().declararMonto("300.00000")))),
+            entry("LINEA-EXONERACION", xml -> conLineas(
+                    linea().impuesto(Impuesto.iva().exonerar("4.00").declararExoneracion("100.00000")))),
+            entry("LINEA-IMPUESTO-NETO", xml -> conLineas(linea().declararNeto("200.00000"))),
+            entry("LINEA-TOTAL", xml -> sumar(xml, "100", "DetalleServicio/LineaDetalle[1]/MontoTotalLinea")),
+            // Resumen: cada caso mueve también lo que depende del total alterado.
+            entry("RESUMEN-TOTALES-VENTA", xml -> sumar(xml, "100", "ResumenFactura/TotalGravado",
+                    "ResumenFactura/TotalVenta", "ResumenFactura/TotalVentaNeta",
+                    "ResumenFactura/TotalComprobante", "ResumenFactura/MedioPago/TotalMedioPago")),
+            // Reparto equivocado que suma bien: pasa 100 de gravado a exonerado.
+            entry("RESUMEN-EXONERACION", xml -> sumar(
+                    sumar(conLineas(linea().impuesto(Impuesto.iva().exonerar("4.00"))), "100",
+                            "ResumenFactura/TotalMercExonerada", "ResumenFactura/TotalExonerado"),
+                    "-100", "ResumenFactura/TotalMercanciasGravadas", "ResumenFactura/TotalGravado")),
+            entry("RESUMEN-DESCUENTOS", xml -> sumar(sumar(xml, "100", "ResumenFactura/TotalDescuentos"), "-100",
+                    "ResumenFactura/TotalVentaNeta", "ResumenFactura/TotalComprobante",
+                    "ResumenFactura/MedioPago/TotalMedioPago")),
+            entry("RESUMEN-VENTA-NETA", xml -> sumar(xml, "100", "ResumenFactura/TotalVentaNeta",
+                    "ResumenFactura/TotalComprobante", "ResumenFactura/MedioPago/TotalMedioPago")),
+            entry("RESUMEN-IMPUESTO", xml -> sumar(xml, "100", "ResumenFactura/TotalImpuesto",
+                    "ResumenFactura/TotalComprobante", "ResumenFactura/MedioPago/TotalMedioPago")),
+            entry("RESUMEN-DESGLOSE-IMPUESTO",
+                    xml -> sumar(xml, "100", "ResumenFactura/TotalDesgloseImpuesto/TotalMontoImpuesto")),
+            // Una venta normal y una regalía cuyo IVA asume el emisor.
+            entry("RESUMEN-IMPUESTO-ASUMIDO", xml -> sumar(
+                    conLineas(linea(), linea().descuento("2000.00000", "01").asumirTodo()),
+                    "100", "ResumenFactura/TotalImpAsumEmisorFabrica")),
+            entry("RESUMEN-OTROS-CARGOS", xml -> sumar(
+                    GeneradorComprobantes.factura().cargo("500.00000").generar(), "100",
+                    "ResumenFactura/TotalOtrosCargos", "ResumenFactura/TotalComprobante",
+                    "ResumenFactura/MedioPago/TotalMedioPago")),
+            entry("RESUMEN-COMPROBANTE", xml -> sumar(xml, "100", "ResumenFactura/TotalComprobante",
+                    "ResumenFactura/MedioPago/TotalMedioPago"))));
+
+    private static LineaCaso linea() {
+        return LineaCaso.de("2", "1000.00000");
+    }
+
+    private static String conLineas(LineaCaso... lineas) {
+        return GeneradorComprobantes.factura().detalle(lineas).generar();
+    }
+
+    /** Suma lo mismo a varios montos. */
+    private static String sumar(String xml, String delta, String... rutas) {
+        for (String ruta : rutas) {
+            xml = Mutaciones.reemplazarTexto(xml, ruta,
+                    new BigDecimal(Mutaciones.leerTexto(xml, ruta)).add(new BigDecimal(delta)).toPlainString());
+        }
+        return xml;
+    }
 
     /** Un cargo de tipo 99 sin su descripción, con los totales ajustados para que el resumen siga cuadrando. */
     private static String cargoOtrosSinDetalle(String xml) {
@@ -151,7 +219,8 @@ class CasosInvalidosTest {
     @MethodSource("reglas")
     void cadaCasoDisparaSuReglaYNadaMas(String reglaId) {
         // Se valida lo generado, que la otra prueba compara byte a byte con el archivo: así no importa el orden.
-        assertThat(VALIDADOR.validar(generar(reglaId)).hallazgos()).extracting(Hallazgo::reglaId).containsExactly(reglaId);
+        assertThat(VALIDADOR.validar(generar(reglaId)).hallazgos()).extracting(Hallazgo::reglaId)
+                .containsExactlyElementsOf(Collections.nCopies(HALLAZGOS.getOrDefault(reglaId, 1), reglaId));
     }
 
     @ParameterizedTest

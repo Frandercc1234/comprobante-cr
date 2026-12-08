@@ -1,5 +1,23 @@
 package io.github.frandercc1234.comprobantecr.reglas;
 
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaBaseImponible;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaDescuento;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaExoneracion;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaImpuesto;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaImpuestoNeto;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaMontoTotal;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaSubtotal;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaTarifaCodigo;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.LineaTotal;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenComprobante;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenDescuentos;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenDesgloseImpuesto;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenExoneracion;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenImpuesto;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenImpuestoAsumido;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenOtrosCargos;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenTotalesVenta;
+import io.github.frandercc1234.comprobantecr.reglas.calculos.ResumenVentaNeta;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ClaveConsecutivo;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ClaveDigitos;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ClaveEmisor;
@@ -29,8 +47,7 @@ import java.util.Optional;
  * Registro de los conjuntos de reglas. Las reglas se listan a mano, sin reflexión ni escaneo del classpath:
  * agregar una regla es agregar su clase a la lista de su conjunto.
  *
- * <p>Ya están las de clave y consecutivo, partes y documento; los pasos 8 y 10 agregan las de cálculo
- * y firma.
+ * <p>Ya están las de clave y consecutivo, partes, documento y cálculo; el paso 10 agrega las de firma.
  */
 public final class CatalogoReglas {
 
@@ -50,7 +67,7 @@ public final class CatalogoReglas {
             new IdentificacionFormato(),
             new CorreoFormato(),
             new TelefonoFormato(),
-            // Documento. Los pasos 8 y 10 agregan las demás.
+            // Documento.
             new FechaFormato(),
             new FechaFutura(),
             new CondicionVenta(),
@@ -60,7 +77,26 @@ public final class CatalogoReglas {
             new MedioPago(),
             new OtrosCargos(),
             new ReferenciaDatos(),
-            new ValorPositivo());
+            new ValorPositivo(),
+            // Cálculos. El paso 10 agrega las de firma.
+            new LineaMontoTotal(),
+            new LineaDescuento(),
+            new LineaSubtotal(),
+            new LineaBaseImponible(),
+            new LineaTarifaCodigo(),
+            new LineaImpuesto(),
+            new LineaExoneracion(),
+            new LineaImpuestoNeto(),
+            new LineaTotal(),
+            new ResumenTotalesVenta(),
+            new ResumenExoneracion(),
+            new ResumenDescuentos(),
+            new ResumenVentaNeta(),
+            new ResumenImpuesto(),
+            new ResumenDesgloseImpuesto(),
+            new ResumenImpuestoAsumido(),
+            new ResumenOtrosCargos(),
+            new ResumenComprobante());
 
     private static final List<ConjuntoReglas> CONJUNTOS = List.of(
             new ConjuntoReglas(ID_VIGENTE, YearMonth.of(2026, 4), true, REGLAS_4_4_2026_04));
