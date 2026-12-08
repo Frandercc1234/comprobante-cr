@@ -28,6 +28,9 @@ final class TraductorMensajesXsd {
     private static final Pattern ENTRE_COMILLAS = Pattern.compile("'([^']*)'");
     private static final Pattern NUMERO = Pattern.compile("\\d+");
     private static final Pattern NAMESPACE_DE_NOMBRE = Pattern.compile("\"[^\"]*\":");
+    /** Un nombre de la lista de esperados: {@code "namespace":local}. */
+    private static final Pattern NOMBRE_CALIFICADO = Pattern.compile("\"([^\"]*)\":([^,{}\\s]+)");
+    private static final String NAMESPACE_FIRMA = "http://www.w3.org/2000/09/xmldsig#";
     private static final int LARGO_MAXIMO_VALOR = 80;
     /** El detalle crudo del hallazgo genérico es el único dato que tiene el usuario: se deja más largo. */
     private static final int LARGO_MAXIMO_DETALLE = 300;
@@ -46,6 +49,31 @@ final class TraductorMensajesXsd {
             }
         }
         return Mensajes.hallazgo(ID, Severidad.ERROR, ubicacion, REFERENCIA, recortar(crudo, LARGO_MAXIMO_DETALLE));
+    }
+
+    /**
+     * Verdadero si el error es de contenido incompleto ({@code cvc-complex-type.2.4.b}) y entre los elementos
+     * que se esperaban está {@code ds:Signature}, identificado por su namespace y nombre local (no por el
+     * texto del mensaje). En una secuencia, la firma solo aparece como esperada cuando todo lo obligatorio
+     * anterior ya está; así el error de un elemento faltante antes de la firma nunca entra aquí.
+     */
+    static boolean esFirmaFaltante(String mensajeXerces) {
+        String crudo = mensajeXerces == null ? "" : mensajeXerces;
+        Matcher id = IDENTIFICADOR.matcher(crudo);
+        if (!id.find() || !id.group(1).equals("cvc-complex-type.2.4.b")) {
+            return false;
+        }
+        List<String> citas = citas(crudo.substring(id.end()));
+        if (citas.size() < 2) {
+            return false;
+        }
+        Matcher m = NOMBRE_CALIFICADO.matcher(citas.get(1));
+        while (m.find()) {
+            if (NAMESPACE_FIRMA.equals(m.group(1)) && "Signature".equals(m.group(2))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Verdadero para el error que Xerces repite sobre un valor que ya falló una faceta o un tipo de dato. */

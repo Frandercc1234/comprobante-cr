@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
 import io.github.frandercc1234.comprobantecr.casos.LineaCaso.Impuesto;
-import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
 import java.math.BigDecimal;
@@ -24,16 +23,15 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * Un XML inválido por regla en {@code casos/invalidos/<ID>.xml}: la factura de semilla fija con la menor
  * cantidad de mutaciones que dispara esa regla y ninguna otra. Las de cálculo que necesitan otras líneas
- * las arman con el generador, que recalcula el resto a partir del valor equivocado. Se valida sin exigir
- * firma (ADR 0004).
+ * las arman con el generador, que recalcula el resto a partir del valor equivocado. Antes de validar con
+ * las opciones por defecto, {@link FirmaDePrueba} cambia la firma de relleno por una real (paso 10).
  *
  * <p>Para regenerar los archivos:
  * {@code mvn -pl core test -Dtest=CasosInvalidosTest -Dcasos.regenerar=true}.
  */
 class CasosInvalidosTest {
 
-    private static final Validador VALIDADOR =
-            Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
+    private static final Validador VALIDADOR = Validador.porDefecto();
     private static final Path CASOS = Path.of("src", "test", "resources", "casos");
 
     /** Casos que dan más de un hallazgo de su regla: un reparto equivocado cambia los dos totales. */
@@ -219,7 +217,7 @@ class CasosInvalidosTest {
     @MethodSource("reglas")
     void cadaCasoDisparaSuReglaYNadaMas(String reglaId) {
         // Se valida lo generado, que la otra prueba compara byte a byte con el archivo: así no importa el orden.
-        assertThat(VALIDADOR.validar(generar(reglaId)).hallazgos()).extracting(Hallazgo::reglaId)
+        assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(generar(reglaId))).hallazgos()).extracting(Hallazgo::reglaId)
                 .containsExactlyElementsOf(Collections.nCopies(HALLAZGOS.getOrDefault(reglaId, 1), reglaId));
     }
 
@@ -233,7 +231,7 @@ class CasosInvalidosTest {
             case TIQUETE -> "tiquete.xml";
         };
 
-        assertThat(VALIDADOR.validar(Files.readAllBytes(CASOS.resolve("validos").resolve(nombre))).hallazgos())
+        assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(Files.readAllBytes(CASOS.resolve("validos").resolve(nombre)))).hallazgos())
                 .isEmpty();
     }
 }

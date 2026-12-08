@@ -120,4 +120,19 @@ class TraductorMensajesXsdTest {
                         "http://www.w3.org/2001/XMLSchema", null, null, "file:///etc/passwd", new byte[0]))
                 .isInstanceOf(IllegalStateException.class);
     }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', quoteCharacter = '~', textBlock = """
+            solo la firma, inglés | true | cvc-complex-type.2.4.b: The content of element 'FacturaElectronica' is not complete. One of '{"http://www.w3.org/2000/09/xmldsig#":Signature}' is expected.
+            solo la firma, español | true | cvc-complex-type.2.4.b: El contenido del elemento 'FacturaElectronica' no está completo. Se esperaba uno de '{"http://www.w3.org/2000/09/xmldsig#":Signature}'.
+            firma entre opcionales | true | cvc-complex-type.2.4.b: The content of element 'R' is not complete. One of '{"https://ejemplo.invalido/v4.4/x":Otros, "http://www.w3.org/2000/09/xmldsig#":Signature}' is expected.
+            falta otro elemento | false | cvc-complex-type.2.4.b: The content of element 'R' is not complete. One of '{"https://ejemplo.invalido/v4.4/x":ResumenFactura}' is expected.
+            Signature de otro namespace | false | cvc-complex-type.2.4.b: The content of element 'R' is not complete. One of '{"https://ejemplo.invalido/v4.4/x":Signature}' is expected.
+            elemento parecido | false | cvc-complex-type.2.4.b: The content of element 'R' is not complete. One of '{"http://www.w3.org/2000/09/xmldsig#":SignatureValue}' is expected.
+            contenido inesperado | false | cvc-complex-type.2.4.a: Invalid content was found starting with element '{"x":Foo}'. One of '{"http://www.w3.org/2000/09/xmldsig#":Signature}' is expected.
+            sin identificador | false | The content is not complete: {"http://www.w3.org/2000/09/xmldsig#":Signature}
+            """)
+    void reconoceLaFirmaFaltantePorElElementoEsperado(String caso, boolean esperado, String mensaje) {
+        assertThat(TraductorMensajesXsd.esFirmaFaltante(mensaje)).isEqualTo(esperado);
+    }
 }

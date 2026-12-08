@@ -3,6 +3,9 @@ package io.github.frandercc1234.comprobantecr;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
+import io.github.frandercc1234.comprobantecr.casos.GeneradorComprobantes;
+import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.Resultado;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
@@ -47,8 +50,10 @@ class LimiteProfundidadTest {
 
     @Test
     void anidamientoExactamenteEnElLimite_pasaLaLectura() {
-        // La raíz es el nivel 1: la raíz más (MAX - 1) niveles de <a> llega justo a MAX.
-        Resultado r = validar(Validador.sinXsd(), tiqueteConAnidamiento(MAX - 1));
+        // La raíz es el nivel 1: la raíz más (MAX - 1) niveles de <a> llega justo a MAX. El XML no trae firma:
+        // se valida con la opción "sin firma" para mirar solo la lectura.
+        Resultado r = validar(Validador.sinXsd().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false)),
+                tiqueteConAnidamiento(MAX - 1));
 
         assertThat(r.hallazgos()).isEmpty();
         assertThat(r.tipo()).isEqualTo(TipoComprobante.TIQUETE);
@@ -64,19 +69,29 @@ class LimiteProfundidadTest {
 
     @Test
     void unComprobanteConFirmaYLineasTieneMuchaHolguraRespectoDelLimite() {
-        // Estructura representativa de lo más profundo de un comprobante 4.4 firmado (no es un XML válido
-        // contra el XSD): 11 niveles en la rama de la firma XAdES y menos en el detalle.
-        String ds = "http://www.w3.org/2000/09/xmldsig#";
-        String xml = "<TiqueteElectronico xmlns=\"" + NS + "\" xmlns:ds=\"" + ds + "\">"
-                + "<DetalleServicio><LineaDetalle><Impuesto><Exoneracion><Dato/></Exoneracion></Impuesto></LineaDetalle></DetalleServicio>"
-                + "<ds:Signature><ds:Object><QualifyingProperties><SignedProperties><SignedSignatureProperties>"
-                + "<SignaturePolicyIdentifier><SignaturePolicyId><SigPolicyId><Identifier>x</Identifier>"
-                + "</SigPolicyId></SignaturePolicyId></SignaturePolicyIdentifier></SignedSignatureProperties>"
-                + "</SignedProperties></QualifyingProperties></ds:Object></ds:Signature></TiqueteElectronico>";
+        // Un tiquete firmado de verdad con XAdES-EPES: la rama más profunda es la de la firma.
+        String xml = FirmaDePrueba.firmar(GeneradorComprobantes.tiquete().generar());
 
         Resultado r = validar(Validador.sinXsd(), xml);
 
         assertThat(r.hallazgos()).isEmpty();
-        assertThat(11).isLessThan(MAX / 4);
+        assertThat(profundidad(xml)).isBetween(10, MAX / 4);
+    }
+
+    /** Profundidad máxima de elementos, contando etiquetas de apertura y cierre del texto. */
+    private static int profundidad(String xml) {
+        int actual = 0;
+        int maxima = 0;
+        var etiqueta = java.util.regex.Pattern.compile("<(/?)[A-Za-z][^>]*?(/?)>").matcher(xml);
+        while (etiqueta.find()) {
+            if (!etiqueta.group(1).isEmpty()) {
+                actual--;
+            } else if (etiqueta.group(2).isEmpty()) {
+                maxima = Math.max(maxima, ++actual);
+            } else {
+                maxima = Math.max(maxima, actual + 1);
+            }
+        }
+        return maxima;
     }
 }

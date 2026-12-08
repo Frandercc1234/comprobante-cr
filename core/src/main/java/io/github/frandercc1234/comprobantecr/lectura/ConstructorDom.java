@@ -16,6 +16,7 @@ import org.xml.sax.Attributes;
 import org.xml.sax.Locator;
 import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
+import org.xml.sax.ext.Locator2;
 import org.xml.sax.helpers.DefaultHandler;
 
 /** Construye el DOM desde SAX y anota la posición de cada elemento en un {@link MapaLineas}. */
@@ -33,6 +34,7 @@ final class ConstructorDom extends DefaultHandler {
     private final Deque<Node> pila = new ArrayDeque<>();
     private final List<String[]> prefijosPendientes = new ArrayList<>();
     private Locator locator;
+    private String codificacion;
 
     ConstructorDom(Document documento, MapaLineas mapa) {
         this.documento = documento;
@@ -80,6 +82,17 @@ final class ConstructorDom extends DefaultHandler {
     @Override
     public void endElement(String uri, String local, String qName) {
         pila.pop();
+        if (pila.size() == 1) { // solo queda el documento: se cerró la raíz
+            mapa.registrarCierreRaiz(locator.getLineNumber(), locator.getColumnNumber());
+            if (locator instanceof Locator2 l2) {
+                codificacion = l2.getEncoding();
+            }
+        }
+    }
+
+    /** Codificación con que el lector decodificó el documento (por ejemplo UTF-8), o nulo si no se conoce. */
+    String codificacion() {
+        return codificacion;
     }
 
     @Override

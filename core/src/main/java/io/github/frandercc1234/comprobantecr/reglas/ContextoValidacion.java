@@ -4,10 +4,13 @@ import io.github.frandercc1234.comprobantecr.lectura.MapaLineas;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
 import io.github.frandercc1234.comprobantecr.resultado.Ubicacion;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.xml.XMLConstants;
 import javax.xml.namespace.NamespaceContext;
 import javax.xml.xpath.XPath;
@@ -42,6 +45,7 @@ public final class ContextoValidacion {
     private final MapaLineas mapa;
     private final OpcionesValidacion opciones;
     private XPath xpath;
+    private final Map<Class<?>, Object> calculados = new HashMap<>();
 
     public ContextoValidacion(Document documento, TipoComprobante tipo, MapaLineas mapa,
                               OpcionesValidacion opciones) {
@@ -58,6 +62,20 @@ public final class ContextoValidacion {
     public MapaLineas mapa() { return mapa; }
 
     public OpcionesValidacion opciones() { return opciones; }
+
+    /**
+     * Devuelve el dato de ese tipo calculado una sola vez en esta validación. Sirve para que varias reglas
+     * compartan un cálculo caro (por ejemplo, la verificación de la firma) sin guardar estado en la regla.
+     * El cálculo no debe lanzar: si lanza, no se guarda y la regla que lo pidió sale como {@code INTERNO}.
+     */
+    public <T> T unaVez(Class<T> tipo, Supplier<T> calculo) {
+        Object valor = calculados.get(tipo);
+        if (valor == null) {
+            valor = Objects.requireNonNull(calculo.get(), "calculo");
+            calculados.put(tipo, valor);
+        }
+        return tipo.cast(valor);
+    }
 
     public Element raiz() {
         return documento.getDocumentElement();

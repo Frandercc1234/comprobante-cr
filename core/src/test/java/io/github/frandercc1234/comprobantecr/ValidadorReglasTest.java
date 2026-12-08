@@ -2,6 +2,7 @@ package io.github.frandercc1234.comprobantecr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
 import io.github.frandercc1234.comprobantecr.casos.GeneradorComprobantes;
 import io.github.frandercc1234.comprobantecr.reglas.ConjuntoReglas;
 import io.github.frandercc1234.comprobantecr.reglas.ContextoValidacion;
@@ -44,7 +45,8 @@ class ValidadorReglasTest {
     }
 
     private static byte[] tiquete() {
-        return GeneradorComprobantes.tiquete().generarBytes();
+        // Firma real en lugar de la de relleno: las reglas FIRMA-* del conjunto vigente también corren.
+        return FirmaDePrueba.firmar(GeneradorComprobantes.tiquete().generarBytes());
     }
 
     @Test

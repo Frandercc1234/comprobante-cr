@@ -62,7 +62,7 @@ class GeneradorComprobantesTest {
     @ParameterizedTest
     @EnumSource(TipoComprobante.class)
     void cadaTipoGeneradoPasaElXsdSinHallazgos(TipoComprobante tipo) {
-        Resultado r = VALIDADOR.validar(GeneradorComprobantes.de(tipo).generarBytes());
+        Resultado r = VALIDADOR.validar(FirmaDePrueba.firmar(GeneradorComprobantes.de(tipo).generarBytes()));
 
         assertThat(r.hallazgos()).isEmpty();
         assertThat(r.valido()).isTrue();
@@ -74,7 +74,7 @@ class GeneradorComprobantesTest {
     void variasSemillasYCantidadesDeLineasPasanElXsd(TipoComprobante tipo) {
         for (long semilla : new long[] {0, 1, 27, 28, -5, Long.MAX_VALUE, Long.MIN_VALUE}) {
             for (int lineas : new int[] {1, 2, 50}) {
-                Resultado r = VALIDADOR.validar(GeneradorComprobantes.de(tipo).semilla(semilla).lineas(lineas).generarBytes());
+                Resultado r = VALIDADOR.validar(FirmaDePrueba.firmar(GeneradorComprobantes.de(tipo).semilla(semilla).lineas(lineas).generarBytes()));
                 assertThat(r.hallazgos()).as("%s semilla %d con %d lineas", tipo, semilla, lineas).isEmpty();
             }
         }
@@ -127,7 +127,7 @@ class GeneradorComprobantesTest {
     @ParameterizedTest
     @EnumSource(TipoComprobante.class)
     void losArchivosCommiteadosPasanElXsd(TipoComprobante tipo) throws Exception {
-        Resultado r = VALIDADOR.validar(Files.readAllBytes(CASOS_VALIDOS.resolve(nombreArchivo(tipo))));
+        Resultado r = VALIDADOR.validar(FirmaDePrueba.firmar(Files.readAllBytes(CASOS_VALIDOS.resolve(nombreArchivo(tipo)))));
 
         assertThat(r.hallazgos()).isEmpty();
         assertThat(r.tipo()).isEqualTo(tipo);
@@ -320,7 +320,7 @@ class GeneradorComprobantesTest {
         quitados.removeAll(despues.keySet());
         assertThat(quitados).isNotEmpty().allMatch(k -> k.startsWith("InformacionReferencia[1]"));
         assertThat(diferencias(antes, despues)).isEmpty();
-        assertThat(VALIDADOR.validar(mutado.getBytes(StandardCharsets.UTF_8)).hallazgos()).isNotEmpty();
+        assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(mutado.getBytes(StandardCharsets.UTF_8))).hallazgos()).isNotEmpty();
     }
 
     @Test
@@ -366,8 +366,8 @@ class GeneradorComprobantesTest {
     void unaMutacionEstructuralSeDetectaConElMismoValidador() {
         String xml = caso(TipoComprobante.FACTURA).generar();
 
-        Resultado sinClave = VALIDADOR.validar(Mutaciones.eliminar(xml, "Clave").getBytes(StandardCharsets.UTF_8));
-        Resultado claveCorta = VALIDADOR.validar(Mutaciones.reemplazarTexto(xml, "Clave", "123").getBytes(StandardCharsets.UTF_8));
+        Resultado sinClave = VALIDADOR.validar(FirmaDePrueba.firmar(Mutaciones.eliminar(xml, "Clave").getBytes(StandardCharsets.UTF_8)));
+        Resultado claveCorta = VALIDADOR.validar(FirmaDePrueba.firmar(Mutaciones.reemplazarTexto(xml, "Clave", "123").getBytes(StandardCharsets.UTF_8)));
 
         assertThat(sinClave.valido()).isFalse();
         assertThat(claveCorta.valido()).isFalse();

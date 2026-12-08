@@ -7,6 +7,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 import io.github.frandercc1234.comprobantecr.Validador;
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
 import io.github.frandercc1234.comprobantecr.casos.GeneradorComprobantes;
 import io.github.frandercc1234.comprobantecr.casos.LineaCaso;
 import io.github.frandercc1234.comprobantecr.casos.LineaCaso.Impuesto;
@@ -184,16 +185,16 @@ class ReglasCalculoTest {
     void laToleranciaSeConfigura() {
         String xml = mas(factura(), LINEA + "MontoTotalLinea", "0.50000");
         Validador amplio = Validador.porDefecto().conOpciones(
-                OpcionesValidacion.porDefecto().conExigirFirma(false).conTolerancia(BigDecimal.ONE));
+                OpcionesValidacion.porDefecto().conTolerancia(BigDecimal.ONE));
         Validador estricto = Validador.porDefecto().conOpciones(
-                OpcionesValidacion.porDefecto().conExigirFirma(false).conTolerancia(BigDecimal.ZERO));
+                OpcionesValidacion.porDefecto().conTolerancia(BigDecimal.ZERO));
 
-        assertThat(amplio.validar(xml.getBytes(StandardCharsets.UTF_8)).hallazgos()).isEmpty();
-        assertThat(estricto.validar(xml.getBytes(StandardCharsets.UTF_8)).hallazgos())
+        assertThat(amplio.validar(FirmaDePrueba.firmar(xml.getBytes(StandardCharsets.UTF_8))).hallazgos()).isEmpty();
+        assertThat(estricto.validar(FirmaDePrueba.firmar(xml.getBytes(StandardCharsets.UTF_8))).hallazgos())
                 .extracting(Hallazgo::reglaId).containsExactly("LINEA-TOTAL");
         // Sin tolerancia, un producto de 8 decimales redondeado a 5 sigue cuadrando.
         String redondeado = con(LineaCaso.de("1.333", "10.00001"));
-        assertThat(estricto.validar(redondeado.getBytes(StandardCharsets.UTF_8)).hallazgos()).isEmpty();
+        assertThat(estricto.validar(FirmaDePrueba.firmar(redondeado.getBytes(StandardCharsets.UTF_8))).hallazgos()).isEmpty();
     }
 
     @Test

@@ -3,6 +3,7 @@ package io.github.frandercc1234.comprobantecr.reglas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
 import io.github.frandercc1234.comprobantecr.casos.GeneradorComprobantes;
 import io.github.frandercc1234.comprobantecr.casos.Mutaciones;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
@@ -10,11 +11,13 @@ import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
-/** Apoyo de las pruebas de reglas: valida sin exigir firma y mira los hallazgos de una regla. */
+/**
+ * Apoyo de las pruebas de reglas: firma el XML de verdad con {@link FirmaDePrueba} (en lugar de la firma de
+ * relleno), lo valida con las opciones por defecto y mira los hallazgos de una regla.
+ */
 public final class Pruebas {
 
-    private static final Validador VALIDADOR =
-            Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
+    private static final Validador VALIDADOR = Validador.porDefecto();
 
     private Pruebas() {}
 
@@ -32,7 +35,8 @@ public final class Pruebas {
 
     /** Todos los hallazgos, comprobando que ninguna regla falló por dentro. */
     public static List<Hallazgo> todos(String xml) {
-        List<Hallazgo> hallazgos = VALIDADOR.validar(xml.getBytes(StandardCharsets.UTF_8)).hallazgos();
+        List<Hallazgo> hallazgos = VALIDADOR.validar(FirmaDePrueba.firmar(xml.getBytes(StandardCharsets.UTF_8)))
+                .hallazgos();
         assertThat(hallazgos).extracting(Hallazgo::reglaId).noneMatch(id -> id.startsWith("INTERNO"));
         return hallazgos;
     }

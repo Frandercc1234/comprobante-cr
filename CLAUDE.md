@@ -188,9 +188,15 @@ public record Resultado(
     TipoComprobante tipo,           // null si no se pudo detectar
     String version,                 // "4.4"
     String conjuntoReglas,          // p. ej. "4.4-2026-04"
+    boolean sinFirma,               // true si se validó con la opción "sin firma" (ADR 0004)
     List<Hallazgo> hallazgos,
     long duracionMs
 ) {}
+
+// Resultado de Firmador.verificar: firmas encontradas, certificado de la primera y hallazgos FIRMA-*.
+public record VerificacionFirma(int firmas, X509Certificate certificado, List<Hallazgo> hallazgos) {
+    boolean valida();               // firmas > 0 y sin hallazgos
+}
 
 public enum Origen { ANEXO, CRITERIO_PROPIO }   // de dónde sale la regla (ADR 0004)
 

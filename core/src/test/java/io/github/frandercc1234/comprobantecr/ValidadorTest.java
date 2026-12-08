@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
+import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.Resultado;
 import io.github.frandercc1234.comprobantecr.resultado.Severidad;
@@ -31,8 +32,11 @@ class ValidadorTest {
 
     private static final String NS_BASE = "https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/";
 
-    // Estas pruebas cubren lectura y detección de tipo: no dependen de la red ni de los XSD.
-    private final Validador validador = Validador.sinXsd();
+    // Estas pruebas cubren lectura y detección de tipo: no dependen de la red ni de los XSD. Sus XML no traen
+    // firma, así que se validan con la opción "sin firma" (ADR 0004); FIRMA-PRESENTE se prueba en
+    // ValidadorFirmaTest.
+    private final Validador validador =
+            Validador.sinXsd().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
 
     private Resultado validar(String xml) {
         return validador.validar(xml.getBytes(StandardCharsets.UTF_8));
@@ -236,11 +240,11 @@ class ValidadorTest {
         Hallazgo error = new Hallazgo("X", Severidad.ERROR, null, "m", "c", "r");
         Hallazgo aviso = new Hallazgo("Y", Severidad.ADVERTENCIA, null, "m", "c", "r");
 
-        assertThatThrownBy(() -> new Resultado(true, null, "4.4", "c", List.of(error), 0))
+        assertThatThrownBy(() -> new Resultado(true, null, "4.4", "c", false, List.of(error), 0))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Resultado(false, null, "4.4", "c", List.of(aviso), 0))
+        assertThatThrownBy(() -> new Resultado(false, null, "4.4", "c", false, List.of(aviso), 0))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(new Resultado(true, null, "4.4", "c", List.of(aviso), 0).valido()).isTrue();
-        assertThat(new Resultado(false, null, "4.4", "c", List.of(error), 0).valido()).isFalse();
+        assertThat(new Resultado(true, null, "4.4", "c", false, List.of(aviso), 0).valido()).isTrue();
+        assertThat(new Resultado(false, null, "4.4", "c", false, List.of(error), 0).valido()).isFalse();
     }
 }

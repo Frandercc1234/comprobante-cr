@@ -36,6 +36,9 @@ import io.github.frandercc1234.comprobantecr.reglas.documento.MonedaTipoCambio;
 import io.github.frandercc1234.comprobantecr.reglas.documento.OtrosCargos;
 import io.github.frandercc1234.comprobantecr.reglas.documento.ReferenciaDatos;
 import io.github.frandercc1234.comprobantecr.reglas.documento.ValorPositivo;
+import io.github.frandercc1234.comprobantecr.reglas.firma.FirmaIntegridad;
+import io.github.frandercc1234.comprobantecr.reglas.firma.FirmaPresente;
+import io.github.frandercc1234.comprobantecr.reglas.firma.FirmaXades;
 import io.github.frandercc1234.comprobantecr.reglas.partes.CorreoFormato;
 import io.github.frandercc1234.comprobantecr.reglas.partes.IdentificacionFormato;
 import io.github.frandercc1234.comprobantecr.reglas.partes.TelefonoFormato;
@@ -47,7 +50,7 @@ import java.util.Optional;
  * Registro de los conjuntos de reglas. Las reglas se listan a mano, sin reflexión ni escaneo del classpath:
  * agregar una regla es agregar su clase a la lista de su conjunto.
  *
- * <p>Ya están las de clave y consecutivo, partes, documento y cálculo; el paso 10 agrega las de firma.
+ * <p>El conjunto {@code 4.4-2026-04} tiene las 42 reglas: clave y consecutivo, partes, documento, cálculo y firma.
  */
 public final class CatalogoReglas {
 
@@ -78,7 +81,7 @@ public final class CatalogoReglas {
             new OtrosCargos(),
             new ReferenciaDatos(),
             new ValorPositivo(),
-            // Cálculos. El paso 10 agrega las de firma.
+            // Cálculos.
             new LineaMontoTotal(),
             new LineaDescuento(),
             new LineaSubtotal(),
@@ -96,7 +99,11 @@ public final class CatalogoReglas {
             new ResumenDesgloseImpuesto(),
             new ResumenImpuestoAsumido(),
             new ResumenOtrosCargos(),
-            new ResumenComprobante());
+            new ResumenComprobante(),
+            // Firma.
+            new FirmaPresente(),
+            new FirmaIntegridad(),
+            new FirmaXades());
 
     private static final List<ConjuntoReglas> CONJUNTOS = List.of(
             new ConjuntoReglas(ID_VIGENTE, YearMonth.of(2026, 4), true, REGLAS_4_4_2026_04));

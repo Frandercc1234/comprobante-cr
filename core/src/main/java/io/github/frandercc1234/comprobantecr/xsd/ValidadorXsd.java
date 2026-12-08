@@ -36,12 +36,20 @@ import org.xml.sax.helpers.AttributesImpl;
  *
  * <p>Un {@code ValidatorHandler} no es seguro entre hilos: se crea uno por llamada. El {@link Schema} sí
  * se comparte.
+ *
+ * <p>El error por {@code ds:Signature} faltante no se devuelve (ADR 0004): lo reemplaza la regla
+ * {@code FIRMA-PRESENTE}, que la opción "sin firma" desactiva. Se descarta solo si se cumplen las tres
+ * condiciones: la raíz no tiene un {@code ds:Signature} como hijo directo, el error ocurre al cerrar la raíz
+ * y es de contenido incompleto con {@code ds:Signature} entre los elementos esperados. Cualquier otro error,
+ * incluido uno dentro de una firma presente o el de un elemento obligatorio que falta antes de la firma,
+ * se devuelve igual.
  */
 public final class ValidadorXsd {
 
     /** Tope de hallazgos XSD por documento, para que un XML enorme y malo no llene la memoria. */
     static final int MAX_HALLAZGOS = 100;
 
+    private static final String NAMESPACE_FIRMA = "http://www.w3.org/2000/09/xmldsig#";
     private static final String IDIOMA_VALIDADOR = "http://apache.org/xml/properties/locale";
 
     private final CargadorEsquemas cargador;
@@ -55,10 +63,11 @@ public final class ValidadorXsd {
      */
     public List<Hallazgo> validar(Lectura lectura, TipoComprobante tipo) {
         Schema esquema = cargador.esquema(tipo);
-        Recolector recolector = new Recolector(lectura.mapa());
+        Element raiz = lectura.documento().getDocumentElement();
+        Recolector recolector = new Recolector(lectura.mapa(), raiz, !tieneFirma(raiz));
         try {
             ValidatorHandler manejador = crearManejador(esquema, recolector);
-            reproducirDocumento(lectura.documento().getDocumentElement(), manejador, recolector);
+            reproducirDocumento(raiz, manejador, recolector);
         } catch (SAXException e) {
             if (!(e instanceof LimiteAlcanzado) && !(e.getException() instanceof LimiteAlcanzado)) {
                 throw new IllegalStateException("Falló la validación contra el esquema oficial", e);
@@ -67,6 +76,16 @@ public final class ValidadorXsd {
                     Severidad.ADVERTENCIA, null, TraductorMensajesXsd.REFERENCIA, String.valueOf(MAX_HALLAZGOS)));
         }
         return recolector.hallazgos;
+    }
+
+    private static boolean tieneFirma(Element raiz) {
+        for (Node n = raiz.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n instanceof Element e && "Signature".equals(e.getLocalName())
+                    && NAMESPACE_FIRMA.equals(e.getNamespaceURI())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ValidatorHandler crearManejador(Schema esquema, Recolector recolector) throws SAXException {
@@ -116,7 +135,9 @@ public final class ValidadorXsd {
             }
         }
         r.actual = e;
+        r.cerrandoRaiz = e == r.raiz;
         v.endElement(uri, local, e.getTagName());
+        r.cerrandoRaiz = false;
         for (String[] p : prefijos) {
             v.endPrefixMapping(p[0]);
         }
@@ -140,12 +161,17 @@ public final class ValidadorXsd {
     private static final class Recolector implements ErrorHandler, Locator {
 
         private final MapaLineas mapa;
+        private final Element raiz;
+        private final boolean raizSinFirma;
         private final List<Hallazgo> hallazgos = new ArrayList<>();
         private Element actual;
+        private boolean cerrandoRaiz;
         private Ubicacion ultimoError;
 
-        Recolector(MapaLineas mapa) {
+        Recolector(MapaLineas mapa, Element raiz, boolean raizSinFirma) {
             this.mapa = mapa;
+            this.raiz = raiz;
+            this.raizSinFirma = raizSinFirma;
         }
 
         @Override
@@ -165,6 +191,9 @@ public final class ValidadorXsd {
 
         private void registrar(SAXParseException e) throws SAXException {
             String mensaje = e.getMessage();
+            if (raizSinFirma && cerrandoRaiz && TraductorMensajesXsd.esFirmaFaltante(mensaje)) {
+                return; // lo reemplaza FIRMA-PRESENTE (ADR 0004)
+            }
             Ubicacion ubicacion = actual == null ? null : mapa.ubicacion(actual);
             // Tras un error de valor, Xerces agrega un cvc-type.3.1.3 sobre el mismo elemento: es el mismo problema.
             boolean repetido = TraductorMensajesXsd.esRepeticionDeValor(mensaje)

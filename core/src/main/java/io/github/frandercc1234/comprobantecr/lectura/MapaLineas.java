@@ -19,9 +19,28 @@ public final class MapaLineas {
     private record Posicion(int linea, int columna) {}
 
     private final Map<Element, Posicion> posiciones = new IdentityHashMap<>();
+    private Posicion cierreRaiz;
 
     void registrar(Element elemento, int linea, int columna) {
         posiciones.put(elemento, new Posicion(linea, columna));
+    }
+
+    void registrarCierreRaiz(int linea, int columna) {
+        cierreRaiz = new Posicion(linea, columna);
+    }
+
+    /**
+     * Línea de la etiqueta de cierre del elemento raíz, como la informa el lector SAX: la posición
+     * siguiente al {@code >} de {@code </Raiz>}. -1 si no se conoce. La usa el firmador para insertar la
+     * firma sin reescribir el resto del documento.
+     */
+    public int lineaCierreRaiz() {
+        return cierreRaiz == null ? -1 : cierreRaiz.linea();
+    }
+
+    /** Columna de la etiqueta de cierre del elemento raíz (ver {@link #lineaCierreRaiz()}), o -1. */
+    public int columnaCierreRaiz() {
+        return cierreRaiz == null ? -1 : cierreRaiz.columna();
     }
 
     /** Línea (desde 1) del elemento, o -1 si no se conoce. */

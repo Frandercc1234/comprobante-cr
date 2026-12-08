@@ -52,6 +52,7 @@ Reglas para mantener este archivo:
 
 - El código de referencia 02 tiene significados distintos en el Anexo (corrección de monto, nota 9, p.73) y en la documentación de los XSD (corrección de texto). Ninguna regla depende de él; la nota de débito de ejemplo usa el código 04.
 - El código de condición de venta 13 aparece habilitado y restringido en dos lugares del Anexo; se reporta como advertencia.
+- Firma: se acepta el filtro XPath exacto del ejemplo de firma del Anexo (en lugar de la transformación enveloped) y SHA-1 solo en `xades:CertDigest`, porque ese ejemplo los usa. Que la firma cubra todo el documento se reporta en `FIRMA-INTEGRIDAD`. Detalle en `catalogo-reglas.md`, notas del paso 10.
 - Detalle de todas las discrepancias en `catalogo-reglas.md` §6.
 
 ### Precisiones de las reglas de cálculo

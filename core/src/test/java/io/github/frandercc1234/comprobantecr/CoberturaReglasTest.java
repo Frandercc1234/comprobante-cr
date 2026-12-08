@@ -2,9 +2,9 @@ package io.github.frandercc1234.comprobantecr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
 import io.github.frandercc1234.comprobantecr.reglas.CatalogoReglas;
 import io.github.frandercc1234.comprobantecr.reglas.ConjuntoReglas;
-import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.reglas.Origen;
 import io.github.frandercc1234.comprobantecr.reglas.Regla;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
@@ -28,16 +28,18 @@ import org.junit.jupiter.params.provider.ValueSource;
  * Ninguna regla del conjunto vigente queda sin demostrar: cada una tiene un XML en
  * {@code casos/invalidos/<ID>.xml} que la dispara, y {@code docs/reglas.md} corresponde al catálogo.
  *
- * <p>Lee los archivos commiteados, no los genera (de eso se encarga {@code CasosInvalidosTest}), y valida
- * sin exigir firma (ADR 0004). Las reglas {@code FIRMA-*} tienen pruebas propias.
+ * <p>Lee los archivos commiteados, no los genera (de eso se encarga {@code CasosInvalidosTest}). Antes de
+ * validar con las opciones por defecto, {@link FirmaDePrueba} cambia la firma de relleno por una firma real
+ * hecha con un .p12 creado en la corrida; así las reglas {@code FIRMA-*} también corren sobre cada caso y
+ * no pueden aparecer. Solo quedan fuera de la exigencia de un archivo por regla: tienen pruebas propias
+ * en {@code FirmaTest} y {@code ValidadorFirmaTest}.
  *
  * <p>Para regenerar el documento:
  * {@code mvn -pl core test -Dtest=CoberturaReglasTest -Dreglas.regenerar=true}.
  */
 class CoberturaReglasTest {
 
-    private static final Validador VALIDADOR =
-            Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
+    private static final Validador VALIDADOR = Validador.porDefecto();
     private static final Path CASOS = Path.of("src", "test", "resources", "casos");
     private static final Path DOCUMENTO = Path.of("..", "docs", "reglas.md");
 
@@ -90,7 +92,7 @@ class CoberturaReglasTest {
     }
 
     private static List<Hallazgo> validar(Path xml) throws IOException {
-        List<Hallazgo> hallazgos = VALIDADOR.validar(Files.readAllBytes(xml)).hallazgos();
+        List<Hallazgo> hallazgos = VALIDADOR.validar(FirmaDePrueba.firmar(Files.readAllBytes(xml))).hallazgos();
         // Una regla que lanza sale como advertencia INTERNO-<ID>: aquí también tiene que fallar.
         assertThat(hallazgos).extracting(Hallazgo::reglaId).noneMatch(id -> id.startsWith("INTERNO-"));
         return hallazgos;

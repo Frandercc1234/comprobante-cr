@@ -8,8 +8,10 @@ import java.util.Objects;
  *
  * @param tolerancia diferencia máxima aceptada en las reglas de cálculo, en la moneda del comprobante.
  *                   Por defecto 0,01. Nunca negativa.
- * @param exigirFirma si es {@code false}, un XML sin firma no es un problema (por ejemplo, un borrador).
- *                    En el paso 5 solo se transporta: lo usan las reglas de firma del paso 10.
+ * @param exigirFirma si es {@code false} (opción "sin firma", ADR 0004), un XML sin firma no es un problema
+ *                    (por ejemplo, un borrador): no se reporta {@code FIRMA-PRESENTE} ni el error XSD por
+ *                    {@code ds:Signature} faltante. Todo lo demás se reporta igual; si el XML trae una
+ *                    firma, {@code FIRMA-INTEGRIDAD} y {@code FIRMA-XADES} la revisan.
  */
 public record OpcionesValidacion(BigDecimal tolerancia, boolean exigirFirma) {
 

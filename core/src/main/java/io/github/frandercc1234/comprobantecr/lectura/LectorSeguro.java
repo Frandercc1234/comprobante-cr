@@ -77,8 +77,9 @@ public final class LectorSeguro {
         Document documento = crearDocumentoVacio();
         MapaLineas mapa = new MapaLineas();
         try {
-            parser.parse(new ByteArrayInputStream(contenido), new ConstructorDom(documento, mapa));
-            return new Lectura(documento, mapa, List.of());
+            ConstructorDom constructor = new ConstructorDom(documento, mapa);
+            parser.parse(new ByteArrayInputStream(contenido), constructor);
+            return new Lectura(documento, mapa, List.of(), constructor.codificacion());
         } catch (SAXParseException e) {
             return fallida(hayDoctype(contenido) ? doctype(e) : malFormado(ubicacion(e), e.getMessage()));
         } catch (UnsupportedEncodingException e) {

@@ -3,6 +3,7 @@ package io.github.frandercc1234.comprobantecr.xsd;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
+import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.Resultado;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
@@ -37,8 +38,14 @@ class EsquemasRealesTest {
                 + TipoComprobante.TIQUETE.namespace() + "\">\n" + hijos + "</TiqueteElectronico>";
     }
 
+    /**
+     * Estos XML no traen firma y aquí se prueba solo el XSD: se validan con la opción "sin firma" para que
+     * no aparezca {@code FIRMA-PRESENTE} (ADR 0004). La supresión del error de firma tiene su propia prueba
+     * en {@code ValidadorFirmaTest}.
+     */
     private static Resultado validar(Validador v, String xml) {
-        return v.validar(xml.getBytes(StandardCharsets.UTF_8));
+        return v.conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false))
+                .validar(xml.getBytes(StandardCharsets.UTF_8));
     }
 
     private static List<Hallazgo> xsd(Resultado r) {

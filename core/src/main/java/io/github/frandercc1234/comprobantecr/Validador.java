@@ -105,6 +105,6 @@ public final class Validador {
     private Resultado resultado(TipoComprobante tipo, List<Hallazgo> hallazgos, long inicioNanos) {
         boolean valido = hallazgos.stream().noneMatch(h -> h.severidad() == Severidad.ERROR);
         long ms = (System.nanoTime() - inicioNanos) / 1_000_000;
-        return new Resultado(valido, tipo, VERSION, conjunto.id(), hallazgos, ms);
+        return new Resultado(valido, tipo, VERSION, conjunto.id(), !opciones.exigirFirma(), hallazgos, ms);
     }
 }

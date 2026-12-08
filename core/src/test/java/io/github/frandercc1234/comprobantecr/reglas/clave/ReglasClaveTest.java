@@ -3,9 +3,9 @@ package io.github.frandercc1234.comprobantecr.reglas.clave;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
+import io.github.frandercc1234.comprobantecr.casos.FirmaDePrueba;
 import io.github.frandercc1234.comprobantecr.casos.GeneradorComprobantes;
 import io.github.frandercc1234.comprobantecr.casos.Mutaciones;
-import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
 import java.nio.charset.StandardCharsets;
@@ -19,15 +19,14 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Casos borde de las reglas de clave y consecutivo. */
 class ReglasClaveTest {
 
-    private static final Validador VALIDADOR =
-            Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
+    private static final Validador VALIDADOR = Validador.porDefecto();
 
     private static String factura() {
         return GeneradorComprobantes.factura().generar();
     }
 
     private static List<Hallazgo> validar(String xml) {
-        return VALIDADOR.validar(xml.getBytes(StandardCharsets.UTF_8)).hallazgos();
+        return VALIDADOR.validar(FirmaDePrueba.firmar(xml.getBytes(StandardCharsets.UTF_8))).hallazgos();
     }
 
     /** Ids de los hallazgos que no son del XSD: incluye los de reglas y los INTERNO. */
@@ -169,7 +168,7 @@ class ReglasClaveTest {
             assertThat(h.reglaId()).isEqualTo("CONSEC-FORMATO");
             assertThat(h.mensaje()).contains(parte);
         });
-        assertThat(VALIDADOR.validar(xml.getBytes(StandardCharsets.UTF_8)).valido()).isTrue();
+        assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(xml.getBytes(StandardCharsets.UTF_8))).valido()).isTrue();
     }
 
     @Test

@@ -1,7 +1,7 @@
 # Catálogo de reglas
 
 Archivo generado desde el código por `CoberturaReglasTest`. No lo edite a mano.
-Conjunto `4.4-2026-04`: 39 reglas. Las fórmulas y las decisiones de interpretación están en [catalogo-reglas.md](catalogo-reglas.md).
+Conjunto `4.4-2026-04`: 42 reglas. Las fórmulas y las decisiones de interpretación están en [catalogo-reglas.md](catalogo-reglas.md).
 
 | Regla | Severidad | Qué verifica |
 |---|---|---|
@@ -19,6 +19,9 @@ Conjunto `4.4-2026-04`: 39 reglas. Las fórmulas y las decisiones de interpretac
 | [CORREO-FORMATO](#correo-formato) | ERROR | Los correos electrónicos tienen forma de dirección |
 | [FECHA-FORMATO](#fecha-formato) | ERROR | La fecha de emisión tiene el formato completo |
 | [FECHA-FUTURA](#fecha-futura) | ADVERTENCIA | La fecha de emisión no está en el futuro |
+| [FIRMA-INTEGRIDAD](#firma-integridad) | ERROR | La firma verifica y usa algoritmos permitidos |
+| [FIRMA-PRESENTE](#firma-presente) | ERROR | El comprobante está firmado |
+| [FIRMA-XADES](#firma-xades) | ERROR | La firma del emisor es XAdES-EPES con la política de Hacienda |
 | [IDENT-FORMATO](#ident-formato) | ERROR | El número de identificación tiene el formato de su tipo |
 | [LINEA-BASE-IMPONIBLE](#linea-base-imponible) | ERROR | La base imponible del IVA es correcta |
 | [LINEA-DESCUENTO](#linea-descuento) | ERROR | Los descuentos de la línea son válidos |
@@ -226,6 +229,45 @@ Cómo corregir: Escriba la fecha como AAAA-MM-DDThh:mm:ss-06:00, con la zona hor
 FechaEmision no debe ser posterior a la hora actual del equipo que valida, con un margen de 5 minutos.
 
 Cómo corregir: Genere el comprobante con la fecha y hora reales de emisión. Revise también el reloj y la zona horaria del equipo.
+
+## FIRMA-INTEGRIDAD
+
+**La firma verifica y usa algoritmos permitidos**
+
+- Severidad: ERROR
+- Aplica a: 01, 02, 03, 04
+- Origen: Anexo
+- Referencia: Anexos y Estructuras 4.4, Anexo 2 (pp. 84-85)
+
+Cada firma se verifica contra el certificado que trae: el valor de la firma y el digest de cada referencia. Se aceptan llaves RSA de 2048 o 4096 bits, firma RSA con SHA-256 o SHA-512, digest SHA-256 o SHA-512 y canonicalización C14N o exc-c14n. Una referencia con URI vacía debe cubrir todo el comprobante y las demás solo pueden apuntar dentro de la misma firma. No se valida la cadena del certificado contra la CA del BCCR.
+
+Cómo corregir: Vuelva a firmar el XML original con un firmador XAdES-EPES y no modifique el archivo después de firmarlo.
+
+## FIRMA-PRESENTE
+
+**El comprobante está firmado**
+
+- Severidad: ERROR
+- Aplica a: 01, 02, 03, 04
+- Origen: Anexo
+- Referencia: Anexos y Estructuras 4.4, nodo ds:Signature (p. 60) y Anexo 2 (p. 84)
+
+El comprobante lleva un ds:Signature como hijo directo del elemento raíz. Este hallazgo reemplaza al error del esquema por la firma faltante. Con la opción "sin firma" (para revisar un borrador antes de firmarlo) no se reporta.
+
+Cómo corregir: Firme el XML con XAdES-EPES (por ejemplo con fe firmar). Si solo quiere revisar un borrador, valide con la opción "sin firma".
+
+## FIRMA-XADES
+
+**La firma del emisor es XAdES-EPES con la política de Hacienda**
+
+- Severidad: ERROR
+- Aplica a: 01, 02, 03, 04
+- Origen: Anexo
+- Referencia: Anexos y Estructuras 4.4, Anexo 2 (pp. 84-85) y ejemplo de firma (pp. 86-88)
+
+La primera firma, que es la del emisor, lleva Id y un ds:Object con xades:QualifyingProperties dirigido a ella, una referencia a xades:SignedProperties con el tipo de XAdES, la fecha de la firma, el certificado firmante y la política de firma de Hacienda con su identificador y su hash.
+
+Cómo corregir: Firme con un firmador XAdES-EPES configurado con la política de Hacienda.
 
 ## IDENT-FORMATO
 
