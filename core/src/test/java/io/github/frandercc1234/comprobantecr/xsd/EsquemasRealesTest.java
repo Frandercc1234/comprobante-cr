@@ -29,7 +29,8 @@ import org.junit.jupiter.params.provider.EnumSource;
  */
 class EsquemasRealesTest {
 
-    private static final String CLAVE_50 = "5".repeat(50);
+    /** Pasa el XSD y las reglas de clave que no dependen de otros nodos: país 506 y situación 1. */
+    private static final String CLAVE_50 = "506" + "0".repeat(38) + "1" + "0".repeat(8);
 
     private static String tiquete(String hijos) {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<TiqueteElectronico xmlns=\""

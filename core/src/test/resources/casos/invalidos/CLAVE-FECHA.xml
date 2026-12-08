@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FacturaElectronica xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica">
+  <Clave>50628052600310100000000100001010000260502154451259</Clave>
+  <ProveedorSistemas>3102000000</ProveedorSistemas>
+  <CodigoActividadEmisor>471101</CodigoActividadEmisor>
+  <NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>
+  <FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>
+  <Emisor>
+    <Nombre>Empresa Ejemplo S.A.</Nombre>
+    <Identificacion>
+      <Tipo>02</Tipo>
+      <Numero>3101000000</Numero>
+    </Identificacion>
+    <NombreComercial>Comercio Ejemplo</NombreComercial>
+    <Ubicacion>
+      <Provincia>1</Provincia>
+      <Canton>01</Canton>
+      <Distrito>01</Distrito>
+      <OtrasSenas>Direccion ficticia de ejemplo</OtrasSenas>
+    </Ubicacion>
+    <Telefono>
+      <CodigoPais>506</CodigoPais>
+      <NumTelefono>10000000</NumTelefono>
+    </Telefono>
+    <CorreoElectronico>facturacion@example.com</CorreoElectronico>
+  </Emisor>
+  <Receptor>
+    <Nombre>Persona Ejemplo</Nombre>
+    <Identificacion>
+      <Tipo>01</Tipo>
+      <Numero>100000000</Numero>
+    </Identificacion>
+    <CorreoElectronico>persona@example.org</CorreoElectronico>
+  </Receptor>
+  <CondicionVenta>01</CondicionVenta>
+  <DetalleServicio>
+    <LineaDetalle>
+      <NumeroLinea>1</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>5.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 1</Detalle>
+      <PrecioUnitario>58127.00000</PrecioUnitario>
+      <MontoTotal>290635.00000</MontoTotal>
+      <SubTotal>290635.00000</SubTotal>
+      <BaseImponible>290635.00000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>37782.55000</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>37782.55000</ImpuestoNeto>
+      <MontoTotalLinea>328417.55000</MontoTotalLinea>
+    </LineaDetalle>
+    <LineaDetalle>
+      <NumeroLinea>2</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>2.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 2</Detalle>
+      <PrecioUnitario>63207.00000</PrecioUnitario>
+      <MontoTotal>126414.00000</MontoTotal>
+      <Descuento>
+        <MontoDescuento>12641.40000</MontoDescuento>
+        <CodigoDescuento>06</CodigoDescuento>
+      </Descuento>
+      <SubTotal>113772.60000</SubTotal>
+      <BaseImponible>113772.60000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>14790.43800</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>14790.43800</ImpuestoNeto>
+      <MontoTotalLinea>128563.03800</MontoTotalLinea>
+    </LineaDetalle>
+    <LineaDetalle>
+      <NumeroLinea>3</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>2.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 3</Detalle>
+      <PrecioUnitario>47335.00000</PrecioUnitario>
+      <MontoTotal>94670.00000</MontoTotal>
+      <SubTotal>94670.00000</SubTotal>
+      <BaseImponible>94670.00000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>12307.10000</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>12307.10000</ImpuestoNeto>
+      <MontoTotalLinea>106977.10000</MontoTotalLinea>
+    </LineaDetalle>
+  </DetalleServicio>
+  <ResumenFactura>
+    <CodigoTipoMoneda>
+      <CodigoMoneda>CRC</CodigoMoneda>
+      <TipoCambio>1.00000</TipoCambio>
+    </CodigoTipoMoneda>
+    <TotalMercanciasGravadas>511719.00000</TotalMercanciasGravadas>
+    <TotalGravado>511719.00000</TotalGravado>
+    <TotalVenta>511719.00000</TotalVenta>
+    <TotalDescuentos>12641.40000</TotalDescuentos>
+    <TotalVentaNeta>499077.60000</TotalVentaNeta>
+    <TotalDesgloseImpuesto>
+      <Codigo>01</Codigo>
+      <CodigoTarifaIVA>08</CodigoTarifaIVA>
+      <TotalMontoImpuesto>64880.08800</TotalMontoImpuesto>
+    </TotalDesgloseImpuesto>
+    <TotalImpuesto>64880.08800</TotalImpuesto>
+    <MedioPago>
+      <TipoMedioPago>01</TipoMedioPago>
+      <TotalMedioPago>563957.68800</TotalMedioPago>
+    </MedioPago>
+    <TotalComprobante>563957.68800</TotalComprobante>
+  </ResumenFactura>
+  <!-- Firma ficticia de relleno: el XSD la exige. No verifica contra ninguna llave. -->
+  <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+    <ds:SignedInfo>
+      <ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+      <ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+      <ds:Reference URI="">
+        <ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+        <ds:DigestValue>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</ds:DigestValue>
+      </ds:Reference>
+    </ds:SignedInfo>
+    <ds:SignatureValue>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==</ds:SignatureValue>
+  </ds:Signature>
+</FacturaElectronica>

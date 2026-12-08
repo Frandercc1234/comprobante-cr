@@ -20,8 +20,9 @@ class LimiteProfundidadTest {
 
     /** Tiquete con una Clave y {@code niveles} elementos {@code <a>} anidados dentro de la raíz. */
     private static String tiqueteConAnidamiento(int niveles) {
-        return "<?xml version=\"1.0\"?>\n<TiqueteElectronico xmlns=\"" + NS + "\">\n<Clave>" + "5".repeat(50)
-                + "</Clave>\n" + "<a>".repeat(niveles) + "</a>".repeat(niveles) + "\n</TiqueteElectronico>";
+        String clave = "506" + "0".repeat(38) + "1" + "0".repeat(8); // no dispara reglas de clave
+        return "<?xml version=\"1.0\"?>\n<TiqueteElectronico xmlns=\"" + NS + "\">\n<Clave>" + clave
+                + "</Clave>\n"+ "<a>".repeat(niveles) + "</a>".repeat(niveles) + "\n</TiqueteElectronico>";
     }
 
     private static Resultado validar(Validador v, String xml) {

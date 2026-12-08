@@ -154,7 +154,7 @@ class ValidadorTest {
     @EnumSource(TipoComprobante.class)
     void lasCuatroRaices44_seDetectanSinHallazgos(TipoComprobante tipo) {
         String xml = "<" + tipo.elementoRaiz() + " xmlns=\"" + tipo.namespace() + "\">\n"
-                + "  <Clave>50600000000000000000000000000000000000000000000000</Clave>\n"
+                + "  <Clave>50600000000000000000000000000000000000000100000000</Clave>\n"
                 + "</" + tipo.elementoRaiz() + ">";
 
         Resultado r = validar(xml);

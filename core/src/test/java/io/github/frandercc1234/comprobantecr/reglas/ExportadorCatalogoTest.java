@@ -39,7 +39,24 @@ class ExportadorCatalogoTest {
     @Test
     void catalogoVacio_esUnArregloJsonVacio() {
         assertThat(ExportadorCatalogo.exportar(conjunto(), TEXTOS).trim()).isEqualTo("[]");
-        assertThat(ExportadorCatalogo.exportar(CatalogoReglas.vigente()).trim()).isEqualTo("[]");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void elCatalogoVigenteExportaSusReglasConTodosLosTextos() {
+        List<Object> lista = (List<Object>) new JsonMinimo(ExportadorCatalogo.exportar(CatalogoReglas.vigente())).leer();
+
+        assertThat(lista).extracting(r -> ((Map<String, Object>) r).get("id")).containsExactly(
+                "CLAVE-CONSECUTIVO", "CLAVE-DIGITOS", "CLAVE-EMISOR", "CLAVE-FECHA", "CLAVE-PAIS",
+                "CLAVE-SITUACION", "CONSEC-FORMATO", "CONSEC-TIPO");
+        assertThat(lista).allSatisfy(r -> {
+            Map<String, Object> regla = (Map<String, Object>) r;
+            boolean propia = regla.get("id").equals("CONSEC-FORMATO");
+            assertThat(regla).containsEntry("severidad", propia ? "ADVERTENCIA" : "ERROR")
+                    .containsEntry("origen", propia ? "CRITERIO_PROPIO" : "ANEXO")
+                    .containsEntry("aplicaA", List.of("01", "02", "03", "04"))
+                    .containsEntry("conjunto", "4.4-2026-04");
+        });
     }
 
     @Test
