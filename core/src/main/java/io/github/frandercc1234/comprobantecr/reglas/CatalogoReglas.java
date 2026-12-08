@@ -8,6 +8,19 @@ import io.github.frandercc1234.comprobantecr.reglas.clave.ClavePais;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ClaveSituacion;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ConsecutivoFormato;
 import io.github.frandercc1234.comprobantecr.reglas.clave.ConsecutivoTipo;
+import io.github.frandercc1234.comprobantecr.reglas.documento.CabysFormato;
+import io.github.frandercc1234.comprobantecr.reglas.documento.CondicionVenta;
+import io.github.frandercc1234.comprobantecr.reglas.documento.CondicionVentaTrece;
+import io.github.frandercc1234.comprobantecr.reglas.documento.FechaFormato;
+import io.github.frandercc1234.comprobantecr.reglas.documento.FechaFutura;
+import io.github.frandercc1234.comprobantecr.reglas.documento.MedioPago;
+import io.github.frandercc1234.comprobantecr.reglas.documento.MonedaTipoCambio;
+import io.github.frandercc1234.comprobantecr.reglas.documento.OtrosCargos;
+import io.github.frandercc1234.comprobantecr.reglas.documento.ReferenciaDatos;
+import io.github.frandercc1234.comprobantecr.reglas.documento.ValorPositivo;
+import io.github.frandercc1234.comprobantecr.reglas.partes.CorreoFormato;
+import io.github.frandercc1234.comprobantecr.reglas.partes.IdentificacionFormato;
+import io.github.frandercc1234.comprobantecr.reglas.partes.TelefonoFormato;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +29,7 @@ import java.util.Optional;
  * Registro de los conjuntos de reglas. Las reglas se listan a mano, sin reflexión ni escaneo del classpath:
  * agregar una regla es agregar su clase a la lista de su conjunto.
  *
- * <p>Ya están las de clave y consecutivo; los pasos 7, 8 y 10 agregan las de partes, documento, cálculo
+ * <p>Ya están las de clave y consecutivo, partes y documento; los pasos 8 y 10 agregan las de cálculo
  * y firma.
  */
 public final class CatalogoReglas {
@@ -24,7 +37,7 @@ public final class CatalogoReglas {
     public static final String ID_VIGENTE = "4.4-2026-04";
 
     private static final List<Regla> REGLAS_4_4_2026_04 = List.of(
-            // Clave y consecutivo. Los pasos 7, 8 y 10 agregan las demás.
+            // Clave y consecutivo.
             new ClaveDigitos(),
             new ClavePais(),
             new ClaveFecha(),
@@ -32,7 +45,22 @@ public final class CatalogoReglas {
             new ClaveConsecutivo(),
             new ClaveSituacion(),
             new ConsecutivoTipo(),
-            new ConsecutivoFormato());
+            new ConsecutivoFormato(),
+            // Partes.
+            new IdentificacionFormato(),
+            new CorreoFormato(),
+            new TelefonoFormato(),
+            // Documento. Los pasos 8 y 10 agregan las demás.
+            new FechaFormato(),
+            new FechaFutura(),
+            new CondicionVenta(),
+            new CondicionVentaTrece(),
+            new MonedaTipoCambio(),
+            new CabysFormato(),
+            new MedioPago(),
+            new OtrosCargos(),
+            new ReferenciaDatos(),
+            new ValorPositivo());
 
     private static final List<ConjuntoReglas> CONJUNTOS = List.of(
             new ConjuntoReglas(ID_VIGENTE, YearMonth.of(2026, 4), true, REGLAS_4_4_2026_04));

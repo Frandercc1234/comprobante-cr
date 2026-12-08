@@ -2,15 +2,11 @@ package io.github.frandercc1234.comprobantecr.reglas.clave;
 
 import io.github.frandercc1234.comprobantecr.reglas.ContextoValidacion;
 import io.github.frandercc1234.comprobantecr.reglas.Origen;
-import io.github.frandercc1234.comprobantecr.reglas.Regla;
+import io.github.frandercc1234.comprobantecr.reglas.ReglaBase;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
-import io.github.frandercc1234.comprobantecr.resultado.Mensajes;
 import io.github.frandercc1234.comprobantecr.resultado.Severidad;
-import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.regex.Pattern;
 import org.w3c.dom.Element;
 
@@ -24,24 +20,15 @@ import org.w3c.dom.Element;
  * <p>Si un campo falta o no tiene la forma que exige el XSD, la regla se omite: el XSD ya lo reporta.
  * Si una posición de la clave que debe ser numérica no lo es, solo lo reporta {@code CLAVE-DIGITOS}.
  */
-abstract class ReglaDeClave implements Regla {
+abstract class ReglaDeClave extends ReglaBase {
 
     private static final Pattern CLAVE = Pattern.compile("[a-zA-Z0-9]{50}");
     private static final Pattern CONSECUTIVO = Pattern.compile("[0-9]{20}");
     /** Como el XSD: su {@code \d} acepta dígitos Unicode, no solo del 0 al 9. */
     private static final Pattern CONSECUTIVO_SEGUN_XSD = Pattern.compile("\\p{Nd}{20}");
-    private static final Set<TipoComprobante> TODOS = Set.copyOf(EnumSet.allOf(TipoComprobante.class));
-
-    private final String id;
-    private final Severidad severidad;
-    private final Origen origen;
-    private final String referencia;
 
     ReglaDeClave(String id, Severidad severidad, Origen origen, String referencia) {
-        this.id = id;
-        this.severidad = severidad;
-        this.origen = origen;
-        this.referencia = referencia;
+        super(id, severidad, origen, referencia);
     }
 
     /** Un campo ya comprobado: su elemento (para la ubicación) y su valor. */
@@ -51,31 +38,6 @@ abstract class ReglaDeClave implements Regla {
         String posiciones(int desde, int hasta) {
             return valor.substring(desde - 1, hasta);
         }
-    }
-
-    @Override
-    public final String id() {
-        return id;
-    }
-
-    @Override
-    public final Severidad severidad() {
-        return severidad;
-    }
-
-    @Override
-    public final Set<TipoComprobante> aplicaA() {
-        return TODOS;
-    }
-
-    @Override
-    public final Origen origen() {
-        return origen;
-    }
-
-    @Override
-    public final String referencia() {
-        return referencia;
     }
 
     static Optional<Campo> clave(ContextoValidacion ctx) {
@@ -96,7 +58,7 @@ abstract class ReglaDeClave implements Regla {
     }
 
     final List<Hallazgo> hallazgo(ContextoValidacion ctx, Campo campo, Object... argumentos) {
-        return List.of(Mensajes.hallazgo(id, severidad, ctx.ubicacion(campo.elemento()), referencia, argumentos));
+        return List.of(hallazgo(ctx, campo.elemento(), argumentos));
     }
 
     private static Optional<Campo> campo(ContextoValidacion ctx, String ruta, Pattern forma) {

@@ -10,7 +10,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Altera UN nodo de un XML generado, sin tocar nada más. Trabaja sobre el texto: no vuelve a serializar el
+ * Altera o inserta UN nodo de un XML generado, sin tocar nada más. Trabaja sobre el texto: no vuelve a serializar el
  * documento ni recalcula clave, consecutivo o totales, así una prueba de regla rompe un campo a la vez.
  *
  * <p>Una ruta es relativa a la raíz y separa los elementos con {@code /}, por ejemplo
@@ -48,6 +48,26 @@ public final class Mutaciones {
             desde--;
         }
         return xml.substring(0, desde) + xml.substring(e.fin);
+    }
+
+    /** Inserta un fragmento antes del elemento, con la sangría de ese elemento. */
+    public static String insertarAntes(String xml, String ruta, String fragmento) {
+        Elemento e = buscar(xml, ruta);
+        String sangria = sangria(xml, e.inicio);
+        return xml.substring(0, e.inicio) + fragmento.replace("\n", "\n" + sangria) + "\n" + sangria
+                + xml.substring(e.inicio);
+    }
+
+    /** Inserta un fragmento después del elemento, con la sangría de ese elemento. */
+    public static String insertarDespues(String xml, String ruta, String fragmento) {
+        Elemento e = buscar(xml, ruta);
+        String sangria = sangria(xml, e.inicio);
+        return xml.substring(0, e.fin) + "\n" + sangria + fragmento.replace("\n", "\n" + sangria)
+                + xml.substring(e.fin);
+    }
+
+    private static String sangria(String xml, int inicio) {
+        return xml.substring(xml.lastIndexOf('\n', inicio) + 1, inicio);
     }
 
     /** Pone o cambia un atributo del elemento. */

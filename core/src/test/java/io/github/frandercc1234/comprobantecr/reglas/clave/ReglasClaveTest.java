@@ -104,22 +104,30 @@ class ReglasClaveTest {
         assertThat(deReglas(xml)).containsExactly("CLAVE-CONSECUTIVO");
     }
 
-    // Cuando exista IDENT-FORMATO (paso 7) debe reportar estos casos y esta prueba tendrá que ajustarse.
+    // CLAVE-EMISOR los omite; el problema lo reporta IDENT-FORMATO.
     @ParameterizedTest
     @ValueSource(strings = {"3-101-000000", "3101000000999"})
     void unaIdentificacionQueNoCabeEnLaClaveNoLaEvaluaClaveEmisor(String numero) {
         String xml = Mutaciones.reemplazarTexto(factura(), "Emisor/Identificacion/Numero", numero);
 
-        assertThat(deReglas(xml)).isEmpty();
+        assertThat(deReglas(xml)).containsExactly("IDENT-FORMATO");
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"T23:59:59-06:00", "T00:00:00+14:00", "T23:59:59Z", "T00:00:00"})
+    @ValueSource(strings = {"T23:59:59-06:00", "T00:00:00+14:00", "T23:59:59Z"})
     void laFechaSeTomaComoEstaEscritaSinConvertirDeZona(String horaYZona) {
         String fecha = Mutaciones.leerTexto(factura(), "FechaEmision").substring(0, 10);
         String xml = Mutaciones.reemplazarTexto(factura(), "FechaEmision", fecha + horaYZona);
 
         assertThat(validar(xml)).isEmpty();
+    }
+
+    @Test
+    void sinZonaHorariaClaveFechaComparaIgualYSoloAvisaFechaFormato() {
+        String fecha = Mutaciones.leerTexto(factura(), "FechaEmision").substring(0, 10);
+        String xml = Mutaciones.reemplazarTexto(factura(), "FechaEmision", fecha + "T00:00:00");
+
+        assertThat(validar(xml)).extracting(Hallazgo::reglaId).containsExactly("FECHA-FORMATO");
     }
 
     @Test

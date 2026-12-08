@@ -30,6 +30,7 @@ Reglas para mantener este archivo:
 
 - `CLAVE-EMISOR`: la identificación son caracteres (la jurídica puede tener letras).
 - `CONSEC-FORMATO`: solo verifica lo que el XSD no cubre; pasa a ADVERTENCIA y a criterio propio.
+- `FECHA-FORMATO`: además de la zona horaria, exige año de cuatro cifras y hora hasta 23, como el formato RFC 3339 que cita el Anexo (p.19); `xs:dateTime` admite lo contrario.
 - `FECHA-FUTURA`: se declara criterio propio (los 5 minutos no están en el Anexo).
 - `IDENT-FORMATO`: jurídica alfanumérica, sin cero inicial en física y DIMEX, se agregan los tipos 05 y 06 (solo formato), y se aplica también al tercero de otros cargos.
 - `MONEDA-TIPO-CAMBIO`: con CRC el tipo de cambio debe ser exactamente 1.

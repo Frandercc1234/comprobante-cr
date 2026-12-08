@@ -32,6 +32,24 @@ class MotorReglasTest {
     }
 
     @Test
+    void cadaReglaAportaComoMaximoCienHallazgosMasUnAviso() {
+        var ruidosa = ReglaDePrueba.de("T-RUIDOSA",
+                ctx -> java.util.Collections.nCopies(250, ReglaDePrueba.hallazgo("T-RUIDOSA", ctx)));
+        var justa = ReglaDePrueba.de("T-JUSTA",
+                ctx -> java.util.Collections.nCopies(100, ReglaDePrueba.hallazgo("T-JUSTA", ctx)));
+
+        List<Hallazgo> hallazgos = new MotorReglas(conjunto(ruidosa, justa)).ejecutar(facturaCtx());
+
+        assertThat(hallazgos).filteredOn(h -> h.reglaId().equals("T-JUSTA")).hasSize(100);
+        assertThat(hallazgos).filteredOn(h -> h.reglaId().equals("T-RUIDOSA")).hasSize(101);
+        assertThat(hallazgos).filteredOn(h -> h.severidad() == Severidad.ADVERTENCIA).singleElement()
+                .satisfies(aviso -> {
+                    assertThat(aviso.ubicacion()).isNull();
+                    assertThat(aviso.mensaje()).contains("100", "T-RUIDOSA");
+                });
+    }
+
+    @Test
     void conjuntoVacio_noProduceHallazgos() {
         assertThat(new MotorReglas(conjunto()).ejecutar(facturaCtx())).isEmpty();
     }

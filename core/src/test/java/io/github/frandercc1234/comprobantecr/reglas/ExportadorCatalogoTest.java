@@ -47,13 +47,18 @@ class ExportadorCatalogoTest {
         List<Object> lista = (List<Object>) new JsonMinimo(ExportadorCatalogo.exportar(CatalogoReglas.vigente())).leer();
 
         assertThat(lista).extracting(r -> ((Map<String, Object>) r).get("id")).containsExactly(
-                "CLAVE-CONSECUTIVO", "CLAVE-DIGITOS", "CLAVE-EMISOR", "CLAVE-FECHA", "CLAVE-PAIS",
-                "CLAVE-SITUACION", "CONSEC-FORMATO", "CONSEC-TIPO");
+                "CABYS-FORMATO", "CLAVE-CONSECUTIVO", "CLAVE-DIGITOS", "CLAVE-EMISOR", "CLAVE-FECHA", "CLAVE-PAIS",
+                "CLAVE-SITUACION", "CONDICION-VENTA", "CONDICION-VENTA-13", "CONSEC-FORMATO", "CONSEC-TIPO",
+                "CORREO-FORMATO", "FECHA-FORMATO", "FECHA-FUTURA", "IDENT-FORMATO", "MEDIO-PAGO",
+                "MONEDA-TIPO-CAMBIO", "OTROS-CARGOS", "REFERENCIA-DATOS", "TELEFONO-FORMATO", "VALOR-POSITIVO");
+        Set<String> propias = Set.of("CONSEC-FORMATO", "FECHA-FUTURA");
+        Set<String> advertencias =
+                Set.of("CONSEC-FORMATO", "FECHA-FUTURA", "CONDICION-VENTA-13", "TELEFONO-FORMATO");
         assertThat(lista).allSatisfy(r -> {
             Map<String, Object> regla = (Map<String, Object>) r;
-            boolean propia = regla.get("id").equals("CONSEC-FORMATO");
-            assertThat(regla).containsEntry("severidad", propia ? "ADVERTENCIA" : "ERROR")
-                    .containsEntry("origen", propia ? "CRITERIO_PROPIO" : "ANEXO")
+            assertThat(regla)
+                    .containsEntry("severidad", advertencias.contains(regla.get("id")) ? "ADVERTENCIA" : "ERROR")
+                    .containsEntry("origen", propias.contains(regla.get("id")) ? "CRITERIO_PROPIO" : "ANEXO")
                     .containsEntry("aplicaA", List.of("01", "02", "03", "04"))
                     .containsEntry("conjunto", "4.4-2026-04");
         });

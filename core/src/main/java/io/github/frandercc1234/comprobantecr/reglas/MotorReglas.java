@@ -19,6 +19,10 @@ import java.util.List;
  * difiere de la que declara la regla también se trata como error interno. El hallazgo interno nombra la clase de la excepción pero nunca copia
  * su mensaje, que podría traer datos del XML.
  *
+ * <p>Cada regla aporta como máximo {@value #MAX_HALLAZGOS_POR_REGLA} hallazgos; si produce más, se agrega un aviso
+ * ADVERTENCIA con su id y sin ubicación. Así un XML con un nodo repetido miles de veces no produce una
+ * respuesta enorme.
+ *
  * <p>La librería no impone un tope de tiempo por regla: una regla que no termina bloquea la validación.
  * El límite de tiempo lo pone la API (sección 7 del blueprint), no este motor.
  *
@@ -26,6 +30,8 @@ import java.util.List;
  */
 public final class MotorReglas {
 
+    static final int MAX_HALLAZGOS_POR_REGLA = 100;
+    static final String REFERENCIA_LIMITE = "Aviso de comprobante-cr (no proviene del Anexo)";
     static final String REFERENCIA_INTERNO = "Aviso interno de comprobante-cr (no proviene del Anexo)";
     static final String CAUSA_ID_AJENO = "HallazgoConIdAjeno";
     static final String CAUSA_SEVERIDAD_AJENA = "SeveridadAjena";
@@ -75,10 +81,22 @@ public final class MotorReglas {
                     return List.of(interno(regla, ctx, CAUSA_SEVERIDAD_AJENA));
                 }
             }
-            return copia;
+            return acotar(id, copia);
         } catch (Exception e) {
             return List.of(interno(regla, ctx, e.getClass().getSimpleName()));
         }
+    }
+
+    private static List<Hallazgo> acotar(String id, List<Hallazgo> hallazgos) {
+        if (hallazgos.size() <= MAX_HALLAZGOS_POR_REGLA) {
+            return hallazgos;
+        }
+        List<Hallazgo> acotados = new ArrayList<>(hallazgos.subList(0, MAX_HALLAZGOS_POR_REGLA));
+        String mensaje = new MessageFormat(Mensajes.texto("LIMITE.mensaje"))
+                .format(new Object[] {String.valueOf(MAX_HALLAZGOS_POR_REGLA), id});
+        acotados.add(new Hallazgo(id, Severidad.ADVERTENCIA, null, mensaje,
+                Mensajes.texto("LIMITE.comoCorregir"), REFERENCIA_LIMITE));
+        return acotados;
     }
 
     /** Id de la regla, o {@value #ID_DESCONOCIDO} si lanza o devuelve nulo o vacío. Nunca lanza. */

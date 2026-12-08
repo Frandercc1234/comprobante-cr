@@ -7,6 +7,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.Properties;
+import java.util.regex.Pattern;
 
 /**
  * Arma hallazgos con los textos de {@code reglas/mensajes_es.properties}.
@@ -17,6 +18,8 @@ public final class Mensajes {
 
     private static final String RECURSO = "/reglas/mensajes_es.properties";
     private static final Properties TEXTOS = cargar();
+    /** Controles, marcas de dirección y saltos de línea: el XML los admite y alteran una terminal o un log. */
+    private static final Pattern NO_IMPRIMIBLE = Pattern.compile("[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}]");
 
     private Mensajes() {}
 
@@ -39,7 +42,7 @@ public final class Mensajes {
 
     public static Hallazgo hallazgo(String reglaId, Severidad severidad, Ubicacion ubicacion,
                                     String referencia, Object... argumentos) {
-        String mensaje = new MessageFormat(texto(reglaId + ".mensaje")).format(argumentos);
+        String mensaje = new MessageFormat(texto(reglaId + ".mensaje")).format(imprimibles(argumentos));
         return new Hallazgo(reglaId, severidad, ubicacion, mensaje, texto(reglaId + ".comoCorregir"), referencia);
     }
 
@@ -51,8 +54,19 @@ public final class Mensajes {
     public static Hallazgo hallazgoVariante(String reglaId, String variante, Severidad severidad,
                                             Ubicacion ubicacion, String referencia, Object... argumentos) {
         String base = reglaId + "." + variante;
-        String mensaje = new MessageFormat(texto(base + ".mensaje")).format(argumentos);
+        String mensaje = new MessageFormat(texto(base + ".mensaje")).format(imprimibles(argumentos));
         return new Hallazgo(reglaId, severidad, ubicacion, mensaje, texto(base + ".comoCorregir"), referencia);
+    }
+
+    /** Los argumentos suelen venir del XML: se neutralizan antes de meterlos en un mensaje. */
+    private static Object[] imprimibles(Object[] argumentos) {
+        Object[] limpios = new Object[argumentos.length];
+        for (int i = 0; i < argumentos.length; i++) {
+            limpios[i] = argumentos[i] instanceof String s
+                    ? NO_IMPRIMIBLE.matcher(s).replaceAll("�")
+                    : argumentos[i];
+        }
+        return limpios;
     }
 
     /** Texto de la clave, o {@code null} si no existe. */

@@ -1,11 +1,13 @@
 package io.github.frandercc1234.comprobantecr.casos;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.frandercc1234.comprobantecr.Validador;
 import io.github.frandercc1234.comprobantecr.reglas.OpcionesValidacion;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,20 +32,74 @@ class CasosInvalidosTest {
             Validador.porDefecto().conOpciones(OpcionesValidacion.porDefecto().conExigirFirma(false));
     private static final Path CASOS = Path.of("src", "test", "resources", "casos");
 
-    private static final Map<String, UnaryOperator<String>> MUTACIONES = new TreeMap<>(Map.of(
+    private static final Map<String, UnaryOperator<String>> MUTACIONES = new TreeMap<>(Map.ofEntries(
             // Letra en el código de seguridad (posición 50).
-            "CLAVE-DIGITOS", xml -> enClave(xml, 50, "A"),
-            "CLAVE-PAIS", xml -> enClave(xml, 1, "505"),
+            entry("CLAVE-DIGITOS", xml -> enClave(xml, 50, "A")),
+            entry("CLAVE-PAIS", xml -> enClave(xml, 1, "505")),
             // Día 28: la factura de la semilla fija no se emite ese día.
-            "CLAVE-FECHA", xml -> enClave(xml, 4, "28"),
-            "CLAVE-EMISOR", xml -> enClave(xml, 10, "003101999999"),
+            entry("CLAVE-FECHA", xml -> enClave(xml, 4, "28")),
+            entry("CLAVE-EMISOR", xml -> enClave(xml, 10, "003101999999")),
             // Otro número en NumeroConsecutivo; la clave conserva el original.
-            "CLAVE-CONSECUTIVO", xml -> Mutaciones.reemplazarTexto(xml, "NumeroConsecutivo", "00100001019999999999"),
-            "CLAVE-SITUACION", xml -> enClave(xml, 42, "4"),
+            entry("CLAVE-CONSECUTIVO",
+                    xml -> Mutaciones.reemplazarTexto(xml, "NumeroConsecutivo", "00100001019999999999")),
+            entry("CLAVE-SITUACION", xml -> enClave(xml, 42, "4")),
             // Dos mutaciones: consecutivo y clave cambian a la vez para no disparar CLAVE-CONSECUTIVO.
-            "CONSEC-TIPO", xml -> consecutivoYClave(xml, 9, "04"),
+            entry("CONSEC-TIPO", xml -> consecutivoYClave(xml, 9, "04")),
             // Dos mutaciones, por la misma razón: local en cero.
-            "CONSEC-FORMATO", xml -> consecutivoYClave(xml, 1, "000")));
+            entry("CONSEC-FORMATO", xml -> consecutivoYClave(xml, 1, "000")),
+            // El receptor y no el emisor: así la clave no entra en juego.
+            entry("IDENT-FORMATO",
+                    xml -> Mutaciones.reemplazarTexto(xml, "Receptor/Identificacion/Numero", "1-0000-0000")),
+            entry("CORREO-FORMATO",
+                    xml -> Mutaciones.reemplazarTexto(xml, "Receptor/CorreoElectronico", "persona.example.org")),
+            entry("TELEFONO-FORMATO",
+                    xml -> Mutaciones.reemplazarTexto(xml, "Emisor/Telefono/NumTelefono", "1000000")),
+            entry("FECHA-FORMATO", xml -> Mutaciones.reemplazarTexto(xml, "FechaEmision",
+                    Mutaciones.leerTexto(xml, "FechaEmision").replace("-06:00", ""))),
+            // Año 2099 en la fecha y en la clave, para que sigan coincidiendo.
+            entry("FECHA-FUTURA", xml -> enClave(Mutaciones.reemplazarTexto(xml, "FechaEmision",
+                    "2099" + Mutaciones.leerTexto(xml, "FechaEmision").substring(4)), 8, "99")),
+            // Código 99 sin CondicionVentaOtros.
+            entry("CONDICION-VENTA", xml -> Mutaciones.reemplazarTexto(xml, "CondicionVenta", "99")),
+            entry("CONDICION-VENTA-13", xml -> Mutaciones.reemplazarTexto(xml, "CondicionVenta", "13")),
+            entry("MONEDA-TIPO-CAMBIO", xml -> Mutaciones.reemplazarTexto(xml,
+                    "ResumenFactura/CodigoTipoMoneda/TipoCambio", "2.00000")),
+            // El primer dígito se conserva: la línea sigue siendo mercancía.
+            entry("CABYS-FORMATO", xml -> Mutaciones.reemplazarTexto(xml,
+                    "DetalleServicio/LineaDetalle[1]/CodigoCABYS", "123456789012A")),
+            entry("MEDIO-PAGO",
+                    xml -> Mutaciones.reemplazarTexto(xml, "ResumenFactura/MedioPago/TipoMedioPago", "99")),
+            entry("OTROS-CARGOS", CasosInvalidosTest::cargoOtrosSinDetalle),
+            // Referencia completa cuyo Numero no es una clave.
+            entry("REFERENCIA-DATOS", xml -> Mutaciones.insertarDespues(xml, "ResumenFactura", """
+                    <InformacionReferencia>
+                      <TipoDocIR>01</TipoDocIR>
+                      <Numero>123</Numero>
+                      <FechaEmisionIR>2026-04-30T10:00:00-06:00</FechaEmisionIR>
+                      <Codigo>04</Codigo>
+                      <Razon>Referencia de ejemplo</Razon>
+                    </InformacionReferencia>""".stripTrailing())),
+            // Venta a crédito con plazo cero.
+            entry("VALOR-POSITIVO", xml -> Mutaciones.insertarAntes(
+                    Mutaciones.reemplazarTexto(xml, "CondicionVenta", "02"),
+                    "DetalleServicio", "<PlazoCredito>0</PlazoCredito>"))));
+
+    /** Un cargo de tipo 99 sin su descripción, con los totales ajustados para que el resumen siga cuadrando. */
+    private static String cargoOtrosSinDetalle(String xml) {
+        BigDecimal cargo = new BigDecimal("100.00000");
+        String total = new BigDecimal(Mutaciones.leerTexto(xml, "ResumenFactura/TotalComprobante"))
+                .add(cargo).toPlainString();
+        String conCargo = Mutaciones.insertarAntes(xml, "ResumenFactura", """
+                <OtrosCargos>
+                  <TipoDocumentoOC>99</TipoDocumentoOC>
+                  <Detalle>Cargo de ejemplo</Detalle>
+                  <MontoCargo>100.00000</MontoCargo>
+                </OtrosCargos>""".stripTrailing());
+        conCargo = Mutaciones.insertarAntes(conCargo, "ResumenFactura/MedioPago",
+                "<TotalOtrosCargos>" + cargo.toPlainString() + "</TotalOtrosCargos>");
+        conCargo = Mutaciones.reemplazarTexto(conCargo, "ResumenFactura/MedioPago/TotalMedioPago", total);
+        return Mutaciones.reemplazarTexto(conCargo, "ResumenFactura/TotalComprobante", total);
+    }
 
     /** Escribe {@code nuevo} en la clave a partir de la posición indicada, contada desde 1. */
     private static String enClave(String xml, int posicion, String nuevo) {

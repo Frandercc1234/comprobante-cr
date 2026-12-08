@@ -17,6 +17,7 @@ import javax.xml.xpath.XPathFactoryConfigurationException;
 import javax.xml.xpath.XPathFactory;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 /**
@@ -82,6 +83,46 @@ public final class ContextoValidacion {
     /** Texto sin espacios en los extremos del primer elemento que devuelve la expresión, o vacío si no existe. */
     public Optional<String> texto(String expresion) {
         return elemento(expresion).map(e -> e.getTextContent().trim());
+    }
+
+    /**
+     * Elementos que se alcanzan bajando desde {@code desde} por hijos directos con esos nombres, en el
+     * namespace del comprobante y en orden del documento. Recorre el DOM sin XPath: se puede usar dentro
+     * de bucles por línea sin que el costo crezca con el tamaño de todo el documento.
+     */
+    public List<Element> camino(Element desde, String... nombres) {
+        List<Element> actuales = List.of(desde);
+        for (String nombre : nombres) {
+            List<Element> siguientes = new ArrayList<>();
+            for (Element padre : actuales) {
+                for (Node n = padre.getFirstChild(); n != null; n = n.getNextSibling()) {
+                    if (esDelComprobante(n, nombre)) {
+                        siguientes.add((Element) n);
+                    }
+                }
+            }
+            actuales = siguientes;
+        }
+        return actuales;
+    }
+
+    /** Como {@link #camino(Element, String...)}, desde el elemento raíz. */
+    public List<Element> camino(String... nombres) {
+        return camino(raiz(), nombres);
+    }
+
+    /** Primer hijo directo con ese nombre, o vacío. */
+    public Optional<Element> hijo(Element padre, String nombre) {
+        for (Node n = padre.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (esDelComprobante(n, nombre)) {
+                return Optional.of((Element) n);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private boolean esDelComprobante(Node n, String nombre) {
+        return n instanceof Element && nombre.equals(n.getLocalName()) && tipo.namespace().equals(n.getNamespaceURI());
     }
 
     /** Línea, columna y XPath simple del elemento, para armar un hallazgo. */
