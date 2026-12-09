@@ -3,6 +3,7 @@ package io.github.frandercc1234.comprobantecr.casos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import io.github.frandercc1234.comprobantecr.Firmador;
 import io.github.frandercc1234.comprobantecr.Validador;
 import io.github.frandercc1234.comprobantecr.resultado.Resultado;
 import io.github.frandercc1234.comprobantecr.resultado.TipoComprobante;
@@ -111,23 +112,24 @@ class GeneradorComprobantesTest {
 
     @ParameterizedTest
     @EnumSource(TipoComprobante.class)
-    void elArchivoCommiteadoEsIdenticoALoQueGeneraLaSemillaFija(TipoComprobante tipo) throws Exception {
+    void elArchivoCommiteadoEsIgualALoQueGeneraLaSemillaFijaYSuFirmaVerifica(TipoComprobante tipo) throws Exception {
         Path archivo = CASOS_VALIDOS.resolve(nombreArchivo(tipo));
         byte[] generado = caso(tipo).generarBytes();
         if (Boolean.getBoolean("casos.regenerar")) {
-            Files.createDirectories(CASOS_VALIDOS);
-            Files.write(archivo, generado);
+            FirmaDePrueba.regenerar(archivo, generado);
         }
 
-        assertThat(Files.readAllBytes(archivo))
+        byte[] commiteado = Files.readAllBytes(archivo);
+        assertThat(FirmaDePrueba.quitarFirma(new String(commiteado, StandardCharsets.UTF_8)))
                 .as("%s esta desactualizado: regenerar con -Dcasos.regenerar=true", archivo)
-                .isEqualTo(generado);
+                .isEqualTo(FirmaDePrueba.sinFirmaEsperado(generado));
+        assertThat(Firmador.verificar(commiteado).valida()).as("firma de %s", archivo).isTrue();
     }
 
     @ParameterizedTest
     @EnumSource(TipoComprobante.class)
     void losArchivosCommiteadosPasanElXsd(TipoComprobante tipo) throws Exception {
-        Resultado r = VALIDADOR.validar(FirmaDePrueba.firmar(Files.readAllBytes(CASOS_VALIDOS.resolve(nombreArchivo(tipo)))));
+        Resultado r = VALIDADOR.validar(Files.readAllBytes(CASOS_VALIDOS.resolve(nombreArchivo(tipo))));
 
         assertThat(r.hallazgos()).isEmpty();
         assertThat(r.tipo()).isEqualTo(tipo);

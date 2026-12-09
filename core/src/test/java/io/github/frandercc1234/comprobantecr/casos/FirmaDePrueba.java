@@ -29,6 +29,9 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
  * Firma de verdad los XML de prueba (decisión del autor para el paso 10): reemplaza la firma de relleno del
  * generador por una XAdES-EPES hecha con un .p12 que se crea en cada corrida, en un directorio temporal
  * fuera del repositorio. El certificado es autofirmado y sus datos son ficticios.
+ *
+ * <p>Los XML commiteados en {@code casos/} están firmados de verdad con un certificado de esos: su llave
+ * privada se genera en memoria al regenerarlos y se descarta; en el repositorio queda solo el XML firmado.
  */
 public final class FirmaDePrueba {
 
@@ -39,6 +42,13 @@ public final class FirmaDePrueba {
     /** Firma de relleno del generador, con su comentario. */
     private static final Pattern RELLENO =
             Pattern.compile("(?s)(<!-- Firma ficticia de relleno.*?-->\\s*)?<ds:Signature\\b.*?</ds:Signature>");
+
+    /** Firma de relleno completa, con el espacio que la rodea; el grupo 1 es el espacio antes del elemento. */
+    private static final Pattern RELLENO_CON_ESPACIO = Pattern.compile(
+            "(?s)<!-- Firma ficticia de relleno[^>]*-->(\\s*)<ds:Signature\\b.*?</ds:Signature>\\s*");
+    private static final Pattern FIRMA = Pattern.compile("(?s)<ds:Signature\\b.*?</ds:Signature>");
+    private static final String COMENTARIO_COMMITEADO =
+            "<!-- Firma de un certificado ficticio y desechable, solo para pruebas: no tiene validez. -->";
 
     private static Credencial credencial;
     private static Firmador firmador;
@@ -106,6 +116,44 @@ public final class FirmaDePrueba {
     /** Quita la firma de relleno (si la hay) sin tocar nada más. */
     public static String sinRelleno(String xml) {
         return RELLENO.matcher(xml).replaceFirst("");
+    }
+
+    /**
+     * Texto que debe tener un XML commiteado si se le quita la firma: el generado, sin la firma de relleno y
+     * con el comentario que aclara de qué certificado es la firma. La firma se inserta justo antes de la
+     * etiqueta de cierre de la raíz.
+     */
+    public static String sinFirmaEsperado(byte[] generado) {
+        String xml = new String(generado, StandardCharsets.UTF_8);
+        String base = RELLENO_CON_ESPACIO.matcher(xml).replaceFirst(COMENTARIO_COMMITEADO + "$1");
+        if (base.equals(xml)) {
+            throw new IllegalStateException("El XML generado no trae la firma de relleno");
+        }
+        return base;
+    }
+
+    /** El XML sin sus {@code ds:Signature}; todo lo demás queda byte a byte. */
+    public static String quitarFirma(String xml) {
+        return FIRMA.matcher(xml).replaceAll("");
+    }
+
+    /**
+     * Escribe y firma el archivo commiteado solo si hace falta: no existe, cambió su contenido fuera de la
+     * firma o su firma ya no verifica. Así regenerar no toca los archivos que siguen al día.
+     */
+    public static void regenerar(Path archivo, byte[] generado) throws IOException {
+        String esperado = sinFirmaEsperado(generado);
+        if (Files.exists(archivo)) {
+            byte[] actual = Files.readAllBytes(archivo);
+            if (quitarFirma(new String(actual, StandardCharsets.UTF_8)).equals(esperado)
+                    && Firmador.verificar(actual).valida()) {
+                return;
+            }
+        }
+        Files.createDirectories(archivo.getParent());
+        Credencial c = credencial();
+        Files.write(archivo, Firmador.con(c.llave(), c.certificado())
+                .firmar(esperado.getBytes(StandardCharsets.UTF_8)));
     }
 
     /** Reemplaza la firma de relleno por una firma real. */

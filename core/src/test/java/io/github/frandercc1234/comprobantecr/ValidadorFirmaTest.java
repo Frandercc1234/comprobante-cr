@@ -103,7 +103,7 @@ class ValidadorFirmaTest {
 
     @Test
     void laFirmaDeRellenoNoVerifica_niConLaOpcionSinFirma() {
-        // Los XML commiteados traen una firma de relleno: con o sin la opción, FIRMA-INTEGRIDAD la rechaza.
+        // El generador pone una firma de relleno: con o sin la opción, FIRMA-INTEGRIDAD la rechaza.
         String xml = GeneradorComprobantes.factura().generar();
 
         assertThat(ids(validar(POR_DEFECTO, xml))).contains("FIRMA-INTEGRIDAD");

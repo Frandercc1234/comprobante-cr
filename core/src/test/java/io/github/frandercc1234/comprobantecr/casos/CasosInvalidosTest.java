@@ -3,6 +3,7 @@ package io.github.frandercc1234.comprobantecr.casos;
 import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.frandercc1234.comprobantecr.Firmador;
 import io.github.frandercc1234.comprobantecr.Validador;
 import io.github.frandercc1234.comprobantecr.casos.LineaCaso.Impuesto;
 import io.github.frandercc1234.comprobantecr.resultado.Hallazgo;
@@ -23,8 +24,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 /**
  * Un XML inválido por regla en {@code casos/invalidos/<ID>.xml}: la factura de semilla fija con la menor
  * cantidad de mutaciones que dispara esa regla y ninguna otra. Las de cálculo que necesitan otras líneas
- * las arman con el generador, que recalcula el resto a partir del valor equivocado. Antes de validar con
- * las opciones por defecto, {@link FirmaDePrueba} cambia la firma de relleno por una real (paso 10).
+ * las arman con el generador, que recalcula el resto a partir del valor equivocado. Los archivos están
+ * firmados con un certificado ficticio y desechable ({@link FirmaDePrueba}); la firma es lo único que no se
+ * compara con lo generado.
  *
  * <p>Para regenerar los archivos:
  * {@code mvn -pl core test -Dtest=CasosInvalidosTest -Dcasos.regenerar=true}.
@@ -201,22 +203,23 @@ class CasosInvalidosTest {
 
     @ParameterizedTest
     @MethodSource("reglas")
-    void elArchivoCommiteadoEsIdenticoALoGenerado(String reglaId) throws Exception {
+    void elArchivoCommiteadoEsIgualALoGeneradoYSuFirmaVerifica(String reglaId) throws Exception {
         byte[] generado = generar(reglaId);
         if (Boolean.getBoolean("casos.regenerar")) {
-            Files.createDirectories(archivo(reglaId).getParent());
-            Files.write(archivo(reglaId), generado);
+            FirmaDePrueba.regenerar(archivo(reglaId), generado);
         }
 
-        assertThat(Files.readAllBytes(archivo(reglaId)))
+        byte[] commiteado = Files.readAllBytes(archivo(reglaId));
+        assertThat(FirmaDePrueba.quitarFirma(new String(commiteado, StandardCharsets.UTF_8)))
                 .as("%s esta desactualizado: regenerar con -Dcasos.regenerar=true", archivo(reglaId))
-                .isEqualTo(generado);
+                .isEqualTo(FirmaDePrueba.sinFirmaEsperado(generado));
+        assertThat(Firmador.verificar(commiteado).valida()).as("firma de %s", archivo(reglaId)).isTrue();
     }
 
     @ParameterizedTest
     @MethodSource("reglas")
     void cadaCasoDisparaSuReglaYNadaMas(String reglaId) {
-        // Se valida lo generado, que la otra prueba compara byte a byte con el archivo: así no importa el orden.
+        // Se valida lo generado, que la otra prueba compara con el archivo: así no importa el orden.
         assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(generar(reglaId))).hallazgos()).extracting(Hallazgo::reglaId)
                 .containsExactlyElementsOf(Collections.nCopies(HALLAZGOS.getOrDefault(reglaId, 1), reglaId));
     }
@@ -231,7 +234,7 @@ class CasosInvalidosTest {
             case TIQUETE -> "tiquete.xml";
         };
 
-        assertThat(VALIDADOR.validar(FirmaDePrueba.firmar(Files.readAllBytes(CASOS.resolve("validos").resolve(nombre)))).hallazgos())
+        assertThat(VALIDADOR.validar(Files.readAllBytes(CASOS.resolve("validos").resolve(nombre))).hallazgos())
                 .isEmpty();
     }
 }
