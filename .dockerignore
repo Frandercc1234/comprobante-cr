@@ -1,0 +1,10 @@
+# Contexto de api/Dockerfile: se excluye todo y se incluye solo lo que necesita el build de la API.
+# Así nunca entran target/, .git, graphify-out, web/node_modules, .env, llaves ni XSD descargados.
+*
+!pom.xml
+!core/pom.xml
+!core/src/main
+!cli/pom.xml
+!bench/pom.xml
+!api/pom.xml
+!api/src/main

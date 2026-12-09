@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Registro de la API: consola de Spring Boot más FiltroRegistroPrivado, que se aplica antes que los niveles.
+     Ver CLAUDE.md, sección 7 (ningún registro con contenido del XML ni la IP). -->
+<configuration>
+    <turboFilter class="io.github.frandercc1234.comprobantecr.api.FiltroRegistroPrivado"/>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

@@ -1,0 +1,97 @@
+# API de comprobante-cr. Variables de entorno: CLAUDE.md sección 11 y api/.env.example.
+
+api:
+  limite-por-minuto: ${LIMITE_POR_MINUTO:30}
+  tamano-maximo-bytes: ${TAMANO_MAXIMO_BYTES:1048576}
+  cors-origins: ${CORS_ORIGINS:}
+  # Proxies propios delante de la API que agregan a X-Forwarded-For (Render: 1). 0 = ignorar la cabecera.
+  proxies-confiables: ${PROXIES_CONFIABLES:1}
+  # Directorio con los XSD ya verificados (la imagen Docker lo define). Vacío: caché del usuario de core.
+  xsd-dir: ${XSD_DIR:}
+  tiempo-maximo: 5s
+  tiempo-maximo-lectura: 5s
+  # Solicitudes abiertas a la vez por cliente (contra conexiones lentas y validaciones en paralelo de una IP).
+  max-en-curso-por-cliente: 2
+  hilos-validacion: 2
+  cola-validacion: 4
+
+server:
+  port: ${PORT:8080}
+  # La IP del cliente la decide ResolutorIp con X-Forwarded-For; el contenedor no reescribe nada.
+  forward-headers-strategy: none
+  max-http-request-header-size: 8KB
+  compression:
+    enabled: false
+  error:
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+    include-exception: false
+    include-path: never
+    whitelabel:
+      enabled: false
+  tomcat:
+    # Contra clientes lentos (slowloris): tiempo para recibir cada parte de la solicitud y para reusar la conexión.
+    connection-timeout: 5s
+    keep-alive-timeout: 5s
+    max-keep-alive-requests: 100
+    max-connections: 200
+    accept-count: 50
+    threads:
+      max: 32
+      min-spare: 4
+    mbeanregistry:
+      enabled: false
+
+spring:
+  application:
+    name: comprobante-cr-api
+  main:
+    banner-mode: off
+    # Sin la línea de arranque con el PID, el usuario y la ruta del jar.
+    log-startup-info: false
+  web:
+    resources:
+      add-mappings: false
+  mvc:
+    problemdetails:
+      enabled: false
+    # Estos filtros leen el cuerpo completo, sin tope, en PUT/PATCH/DELETE con formulario urlencoded (o en POST con
+    # _method). La API no usa formularios: apagados.
+    formcontent:
+      filter:
+        enabled: false
+    hiddenmethod:
+      filter:
+        enabled: false
+  jackson:
+    serialization:
+      indent-output: false
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      access: read-only
+      show-details: never
+      show-components: never
+      # Sin grupos liveness/readiness: health responde solo {"status":"UP"}.
+      probes:
+        enabled: false
+  info:
+    env:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    # Santuario puede registrar el comprobante canonicalizado (docs/catalogo-reglas.md). FiltroRegistroPrivado
+    # lo bloquea siempre; este nivel queda como segunda barrera.
+    org.apache.xml.security: OFF
