@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FacturaElectronica xmlns="https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica">
+  <Clave>50610052600310100000000100001010000260502154451259</Clave>
+  <ProveedorSistemas>3102000000</ProveedorSistemas>
+  <CodigoActividadEmisor>471101</CodigoActividadEmisor>
+  <NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>
+  <FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>
+  <Emisor>
+    <Nombre>Empresa Ejemplo S.A.</Nombre>
+    <Identificacion>
+      <Tipo>02</Tipo>
+      <Numero>3101000000</Numero>
+    </Identificacion>
+    <NombreComercial>Comercio Ejemplo</NombreComercial>
+    <Ubicacion>
+      <Provincia>1</Provincia>
+      <Canton>01</Canton>
+      <Distrito>01</Distrito>
+      <OtrasSenas>Direccion ficticia de ejemplo</OtrasSenas>
+    </Ubicacion>
+    <Telefono>
+      <CodigoPais>506</CodigoPais>
+      <NumTelefono>10000000</NumTelefono>
+    </Telefono>
+    <CorreoElectronico>facturacion@example.com</CorreoElectronico>
+  </Emisor>
+  <Receptor>
+    <Nombre>Persona Ejemplo</Nombre>
+    <Identificacion>
+      <Tipo>01</Tipo>
+      <Numero>100000000</Numero>
+    </Identificacion>
+    <CorreoElectronico>persona@example.org</CorreoElectronico>
+  </Receptor>
+  <CondicionVenta>01</CondicionVenta>
+  <DetalleServicio>
+    <LineaDetalle>
+      <NumeroLinea>1</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>5.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 1</Detalle>
+      <PrecioUnitario>58127.00000</PrecioUnitario>
+      <MontoTotal>290635.00000</MontoTotal>
+      <SubTotal>290635.00000</SubTotal>
+      <BaseImponible>290635.00000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>37782.55000</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>37782.55000</ImpuestoNeto>
+      <MontoTotalLinea>328417.55000</MontoTotalLinea>
+    </LineaDetalle>
+    <LineaDetalle>
+      <NumeroLinea>2</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>2.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 2</Detalle>
+      <PrecioUnitario>63207.00000</PrecioUnitario>
+      <MontoTotal>126414.00000</MontoTotal>
+      <Descuento>
+        <MontoDescuento>12641.40000</MontoDescuento>
+        <CodigoDescuento>06</CodigoDescuento>
+      </Descuento>
+      <SubTotal>113772.60000</SubTotal>
+      <BaseImponible>113772.60000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>14790.43800</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>14790.43800</ImpuestoNeto>
+      <MontoTotalLinea>128563.03800</MontoTotalLinea>
+    </LineaDetalle>
+    <LineaDetalle>
+      <NumeroLinea>3</NumeroLinea>
+      <CodigoCABYS>1234567890123</CodigoCABYS>
+      <Cantidad>2.000</Cantidad>
+      <UnidadMedida>Unid</UnidadMedida>
+      <Detalle>Producto de ejemplo 3</Detalle>
+      <PrecioUnitario>47335.00000</PrecioUnitario>
+      <MontoTotal>94670.00000</MontoTotal>
+      <SubTotal>94670.00000</SubTotal>
+      <BaseImponible>94670.00000</BaseImponible>
+      <Impuesto>
+        <Codigo>01</Codigo>
+        <CodigoTarifaIVA>08</CodigoTarifaIVA>
+        <Tarifa>13.00</Tarifa>
+        <Monto>12307.10000</Monto>
+      </Impuesto>
+      <ImpuestoAsumidoEmisorFabrica>0.00000</ImpuestoAsumidoEmisorFabrica>
+      <ImpuestoNeto>12307.10000</ImpuestoNeto>
+      <MontoTotalLinea>106977.10000</MontoTotalLinea>
+    </LineaDetalle>
+  </DetalleServicio>
+  <ResumenFactura>
+    <CodigoTipoMoneda>
+      <CodigoMoneda>CRC</CodigoMoneda>
+      <TipoCambio>1.00000</TipoCambio>
+    </CodigoTipoMoneda>
+    <TotalMercanciasGravadas>511719.00000</TotalMercanciasGravadas>
+    <TotalGravado>511719.00000</TotalGravado>
+    <TotalVenta>511719.00000</TotalVenta>
+    <TotalDescuentos>12641.40000</TotalDescuentos>
+    <TotalVentaNeta>499077.60000</TotalVentaNeta>
+    <TotalDesgloseImpuesto>
+      <Codigo>01</Codigo>
+      <CodigoTarifaIVA>08</CodigoTarifaIVA>
+      <TotalMontoImpuesto>64880.08800</TotalMontoImpuesto>
+    </TotalDesgloseImpuesto>
+    <TotalImpuesto>64880.08800</TotalImpuesto>
+    <MedioPago>
+      <TipoMedioPago>01</TipoMedioPago>
+      <TotalMedioPago>563957.68800</TotalMedioPago>
+    </MedioPago>
+    <TotalComprobante>563957.68800</TotalComprobante>
+  </ResumenFactura>
+  <!-- Firma de un certificado ficticio y desechable, solo para pruebas: no tiene validez. -->
+  <ds:Signature Id="id-f6321faac717effe6ddf902d35df185b" xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:SignedInfo>
+<ds:CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+<ds:SignatureMethod Algorithm="http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"/>
+<ds:Reference Id="r-id-f6321faac717effe6ddf902d35df185b" URI="">
+<ds:Transforms>
+<ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+<ds:Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+</ds:Transforms>
+<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+<ds:DigestValue>IiUbUryk4UjMn+mMpjSODHRrM/XjTdYgBk5mZpHhD4w=</ds:DigestValue>
+</ds:Reference>
+<ds:Reference Type="http://uri.etsi.org/01903#SignedProperties" URI="#xades-id-f6321faac717effe6ddf902d35df185b">
+<ds:Transforms>
+<ds:Transform Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+</ds:Transforms>
+<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/>
+<ds:DigestValue>Gn6WWasO8sJCztQRfvsMev8vznjqexx4LaPVcs4iewE=</ds:DigestValue>
+</ds:Reference>
+</ds:SignedInfo>
+<ds:SignatureValue>jOU/dRU727bOsoRs/P4700hgcJr+nwqTJHbLwvpNpEARz6INCNN95flU463hn0p0UVA2DGs4reqQRpeEDB82L152uOrH/hJxqekWUTSSJvO95CQsFbsXGv3O5YTNcNTzpJDeIg6notE5ER9ZOUj1y1VIkoLbGWKQBZRrAFrkIF3IzqnuhgedSbrIf74dbTVt0nI6A8B2vX41sSUWv29moQq8BF7KnnUBGpBwAde3kHmOVCQTj1pF2t4HZu300n5RkMFVH74Sr8dQIaIvqlPECZwLLe+zXXiY2kK2kxhCBktJAoMnUODog5ijXy4hesEcecCeTx9IOaurpvqRnCPfng==</ds:SignatureValue>
+<ds:KeyInfo xmlns:ds="http://www.w3.org/2000/09/xmldsig#">
+<ds:X509Data>
+<ds:X509Certificate>MIIDPjCCAiagAwIBAgIGAaJX8ccGMA0GCSqGSIb3DQEBCwUAMGAxMjAwBgNVBAMMKUZpcm1hbnRlIEZpY3RpY2lvIGRlIFBydWViYSAoc2luIHZhbGlkZXopMR0wGwYDVQQKDBRFbXByZXNhIEVqZW1wbG8gUy5BLjELMAkGA1UEBhMCQ1IwHhcNMjYxMjA3MjMxNjMyWhcNMjcxMjA4MjMxNjMyWjBgMTIwMAYDVQQDDClGaXJtYW50ZSBGaWN0aWNpbyBkZSBQcnVlYmEgKHNpbiB2YWxpZGV6KTEdMBsGA1UECgwURW1wcmVzYSBFamVtcGxvIFMuQS4xCzAJBgNVBAYTAkNSMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzmce6KOdxOPntRKfXLmTRf343nMbJ6HDdGj17Bge0M3XaTeN47XwK5SDkBhgQuo8W7XRYfcDOkiOK1T7ya5NcMndVq9NJKtWyYmvyGAwk53a+BF9WrzN0v8huw3GSelqlCHq6Z8saAkwNJc/6EfMUfXkAvNxnQk6M/9drjUDakDZTVT//ZImJTFcoInhJ3LDE5czkwS1At9Gm4OQHEXjkKpC14lPl/Orw9TKWYQzJ+GcXdvQSRlO1zhvQ4VmYafryVjWbTJn0CCY0fteeMcWUDfzWIlWcRJ7IZyEfb6Wzbpal1HeSI82Wc+bbLPqzQBwrHZH2R/WLtI6d6232G3PbQIDAQABMA0GCSqGSIb3DQEBCwUAA4IBAQBPzs8Lsm8xaxvtzEcIZPGmL1L35IGS7ibWEhSxiUi9eKqTNLZkI0zD5r7NQqnMtDjkq+B/m7eaYzUFH9VkG6nI097U7dBhXFMCyPJWDxUPxrnDAseOvjVsx8v7gBydSQ5Z7F9Gkc2013QtfbXpOW+8qEKVkYmudPl74JMz4X1fvbIVch8gXy/lrw440AGMF3pL9fWVO0nhXaWKYhScyw3G3FPwFIhWJ3mFOFbRgl7BtRuFrc3B3tjxKl8RRx+GDJDFPYYoQCQr8ymGYZw/DkcDR1fdiSxB9/KqtOpxd4L7ShGEHFrOeyYo7Wouu/Tj0Yg31VO0tkv5g7DbK0pW4m9Q</ds:X509Certificate>
+</ds:X509Data>
+</ds:KeyInfo>
+<ds:Object><xades:QualifyingProperties Target="#id-f6321faac717effe6ddf902d35df185b" xmlns:xades="http://uri.etsi.org/01903/v1.3.2#"><xades:SignedProperties Id="xades-id-f6321faac717effe6ddf902d35df185b"><xades:SignedSignatureProperties><xades:SigningTime>2026-12-08T23:16:36Z</xades:SigningTime><xades:SigningCertificate><xades:Cert><xades:CertDigest><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>IlA84y0jhse3mzgeNHJHgWcxrDxBXtnU0nA2tMYuUxY=</ds:DigestValue></xades:CertDigest><xades:IssuerSerial><ds:X509IssuerName>C=CR,O=Empresa Ejemplo S.A.,CN=Firmante Ficticio de Prueba (sin validez)</ds:X509IssuerName><ds:X509SerialNumber>1796771792646</ds:X509SerialNumber></xades:IssuerSerial></xades:Cert></xades:SigningCertificate><xades:SignaturePolicyIdentifier><xades:SignaturePolicyId><xades:SigPolicyId><xades:Identifier>https://cdn.comprobanteselectronicos.go.cr/xml-schemas/Resoluci%C3%B3n_General_sobre_disposiciones_t%C3%A9cnicas_comprobantes_electr%C3%B3nicos_para_efectos_tributarios.pdf</xades:Identifier></xades:SigPolicyId><xades:SigPolicyHash><ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"/><ds:DigestValue>DWxin1xWOeI8OuWQXazh4VjLWAaCLAA954em7DMh0h8=</ds:DigestValue></xades:SigPolicyHash></xades:SignaturePolicyId></xades:SignaturePolicyIdentifier></xades:SignedSignatureProperties><xades:SignedDataObjectProperties><xades:DataObjectFormat ObjectReference="#r-id-f6321faac717effe6ddf902d35df185b"><xades:MimeType>text/xml</xades:MimeType></xades:DataObjectFormat></xades:SignedDataObjectProperties></xades:SignedProperties></xades:QualifyingProperties></ds:Object>
+</ds:Signature></FacturaElectronica>
