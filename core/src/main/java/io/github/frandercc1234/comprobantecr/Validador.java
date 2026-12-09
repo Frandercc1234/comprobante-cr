@@ -18,6 +18,7 @@ import io.github.frandercc1234.comprobantecr.xsd.ValidadorXsd;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Fachada pública. Ejecuta la lectura segura, la detección de tipo, la validación contra el XSD oficial y las
@@ -58,7 +59,7 @@ public final class Validador {
         return new Validador(validadorXsd, tamanoMaximo, conjunto, Objects.requireNonNull(nuevas));
     }
 
-    /** Copia con otro conjunto de reglas: para pruebas con reglas inyectadas. */
+    /** Copia con otro conjunto de reglas: para {@link #conConjunto} y para pruebas con reglas inyectadas. */
     Validador conReglas(ConjuntoReglas otro) {
         return new Validador(validadorXsd, tamanoMaximo, Objects.requireNonNull(otro), opciones);
     }
@@ -72,6 +73,25 @@ public final class Validador {
     public static Validador con(CargadorEsquemas cargador) {
         return new Validador(new ValidadorXsd(cargador), LectorSeguro.TAMANO_MAXIMO_POR_DEFECTO,
                 CatalogoReglas.vigente(), OpcionesValidacion.porDefecto());
+    }
+
+    /**
+     * Valida con un conjunto de reglas concreto, por ejemplo {@code 4.4-2026-04}, y el cargador de esquemas
+     * por defecto.
+     *
+     * @throws IllegalArgumentException si no existe un conjunto con ese id
+     */
+    public static Validador conConjunto(String id) {
+        return conConjunto(id, CargadorEsquemas.porDefecto());
+    }
+
+    /** Como {@link #conConjunto(String)}, con un cargador de esquemas propio. */
+    public static Validador conConjunto(String id, CargadorEsquemas cargador) {
+        ConjuntoReglas conjunto = CatalogoReglas.porId(Objects.requireNonNull(id, "id")).orElseThrow(
+                () -> new IllegalArgumentException("No existe el conjunto de reglas pedido. Disponibles: "
+                        + CatalogoReglas.conjuntos().stream().map(ConjuntoReglas::id)
+                                .collect(Collectors.joining(", "))));
+        return con(cargador).conReglas(conjunto);
     }
 
     /** Sin el paso XSD: para pruebas de los pasos anteriores que no deben depender de la red. */
