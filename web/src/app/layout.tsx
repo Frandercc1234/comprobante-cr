@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
 import reglas from "@/data/reglas.json";
+import { NavPrincipal } from "@/components/NavPrincipal";
 import "./globals.css";
 
 const sans = localFont({
@@ -53,14 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {conjuntoVigente}
               </span>
             )}
-            <nav aria-label="Principal" className="ml-auto flex gap-4 text-sm">
-              <Link href="/reglas" className="text-acento underline-offset-4 hover:underline">
-                Reglas
-              </Link>
-              <Link href="/acerca" className="text-acento underline-offset-4 hover:underline">
-                Acerca
-              </Link>
-            </nav>
+            <NavPrincipal />
           </div>
         </header>
         <div id="contenido" className="flex-1">

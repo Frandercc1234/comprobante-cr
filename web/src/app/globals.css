@@ -8,9 +8,12 @@
   --color-gris: #6b6a65;
   --color-linea: #e4e2dc;
   --color-acento: #1f5f8b;
+  --color-acento-oscuro: #194f74;
   --color-corrector: #b42318;
+  --color-corrector-fondo: #fbeeec;
   --color-advertencia: #b54708;
   --color-ok: #067647;
+  --color-ok-fondo: #ecf6f0;
 
   --font-sans: var(--fuente-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--fuente-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;

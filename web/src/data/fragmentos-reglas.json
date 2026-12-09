@@ -1,0 +1,1394 @@
+{
+  "CABYS-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CABYS-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/DetalleServicio/LineaDetalle/CodigoCABYS",
+        "incorrecto": [
+          {
+            "texto": "<NumeroLinea>1</NumeroLinea>",
+            "cambio": false
+          },
+          {
+            "texto": "<CodigoCABYS>123456789012A</CodigoCABYS>",
+            "cambio": true
+          },
+          {
+            "texto": "<Cantidad>5.000</Cantidad>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<NumeroLinea>1</NumeroLinea>",
+            "cambio": false
+          },
+          {
+            "texto": "<CodigoCABYS>1234567890123</CodigoCABYS>",
+            "cambio": true
+          },
+          {
+            "texto": "<Cantidad>5.000</Cantidad>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-CONSECUTIVO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-CONSECUTIVO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/NumeroConsecutivo",
+        "incorrecto": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00100001019999999999</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-DIGITOS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-DIGITOS.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>5061005260031010000000010000101000026050215445125A</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-EMISOR": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-EMISOR.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310199999900100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-FECHA": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-FECHA.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50628052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-PAIS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-PAIS.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50510052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CLAVE-SITUACION": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CLAVE-SITUACION.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502454451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CONDICION-VENTA-13": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CONDICION-VENTA-13.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/CondicionVenta",
+        "incorrecto": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>13</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>01</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CONDICION-VENTA": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CONDICION-VENTA.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/CondicionVenta",
+        "incorrecto": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>99</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>01</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CONSEC-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CONSEC-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000000001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/NumeroConsecutivo",
+        "incorrecto": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00000001010000260502</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CONSEC-TIPO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CONSEC-TIPO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001040000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/NumeroConsecutivo",
+        "incorrecto": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00100001040000260502</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<CodigoActividadEmisor>471101</CodigoActividadEmisor>",
+            "cambio": false
+          },
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": true
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "CORREO-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/CORREO-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Receptor/CorreoElectronico",
+        "incorrecto": [
+          {
+            "texto": "  </Identificacion>",
+            "cambio": false
+          },
+          {
+            "texto": "  <CorreoElectronico>persona.example.org</CorreoElectronico>",
+            "cambio": true
+          },
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  </Identificacion>",
+            "cambio": false
+          },
+          {
+            "texto": "  <CorreoElectronico>persona@example.org</CorreoElectronico>",
+            "cambio": true
+          },
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "FECHA-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/FECHA-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/FechaEmision",
+        "incorrecto": [
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": false
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16</FechaEmision>",
+            "cambio": true
+          },
+          {
+            "texto": "<Emisor>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": false
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": true
+          },
+          {
+            "texto": "<Emisor>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "FECHA-FUTURA": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/FECHA-FUTURA.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Clave",
+        "incorrecto": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610059900310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<FacturaElectronica xmlns=\"https://cdn.comprobanteselectronicos.go.cr/xml-schemas/v4.4/facturaElectronica\">",
+            "cambio": false
+          },
+          {
+            "texto": "  <Clave>50610052600310100000000100001010000260502154451259</Clave>",
+            "cambio": true
+          },
+          {
+            "texto": "  <ProveedorSistemas>3102000000</ProveedorSistemas>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/FechaEmision",
+        "incorrecto": [
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": false
+          },
+          {
+            "texto": "<FechaEmision>2099-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": true
+          },
+          {
+            "texto": "<Emisor>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<NumeroConsecutivo>00100001010000260502</NumeroConsecutivo>",
+            "cambio": false
+          },
+          {
+            "texto": "<FechaEmision>2026-05-10T12:27:16-06:00</FechaEmision>",
+            "cambio": true
+          },
+          {
+            "texto": "<Emisor>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "IDENT-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/IDENT-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Receptor/Identificacion/Numero",
+        "incorrecto": [
+          {
+            "texto": "  <Tipo>01</Tipo>",
+            "cambio": false
+          },
+          {
+            "texto": "  <Numero>1-0000-0000</Numero>",
+            "cambio": true
+          },
+          {
+            "texto": "</Identificacion>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <Tipo>01</Tipo>",
+            "cambio": false
+          },
+          {
+            "texto": "  <Numero>100000000</Numero>",
+            "cambio": true
+          },
+          {
+            "texto": "</Identificacion>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "LINEA-BASE-IMPONIBLE": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-BASE-IMPONIBLE.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-DESCUENTO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-DESCUENTO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/DetalleServicio/LineaDetalle/Descuento/CodigoDescuento",
+        "incorrecto": [
+          {
+            "texto": "  <MontoDescuento>12641.40000</MontoDescuento>",
+            "cambio": false
+          },
+          {
+            "texto": "  <CodigoDescuento>99</CodigoDescuento>",
+            "cambio": true
+          },
+          {
+            "texto": "  <CodigoDescuentoOTRO>Descuento de ejemplo</CodigoDescuentoOTRO>",
+            "cambio": true
+          },
+          {
+            "texto": "</Descuento>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <MontoDescuento>12641.40000</MontoDescuento>",
+            "cambio": false
+          },
+          {
+            "texto": "  <CodigoDescuento>06</CodigoDescuento>",
+            "cambio": true
+          },
+          {
+            "texto": "</Descuento>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "LINEA-EXONERACION": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-EXONERACION.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-IMPUESTO-NETO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-IMPUESTO-NETO.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-IMPUESTO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-IMPUESTO.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-MONTO-TOTAL": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-MONTO-TOTAL.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-SUBTOTAL": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-SUBTOTAL.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-TARIFA-CODIGO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-TARIFA-CODIGO.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "LINEA-TOTAL": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/LINEA-TOTAL.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/DetalleServicio/LineaDetalle/MontoTotalLinea",
+        "incorrecto": [
+          {
+            "texto": "  <ImpuestoNeto>37782.55000</ImpuestoNeto>",
+            "cambio": false
+          },
+          {
+            "texto": "  <MontoTotalLinea>328517.55000</MontoTotalLinea>",
+            "cambio": true
+          },
+          {
+            "texto": "</LineaDetalle>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <ImpuestoNeto>37782.55000</ImpuestoNeto>",
+            "cambio": false
+          },
+          {
+            "texto": "  <MontoTotalLinea>328417.55000</MontoTotalLinea>",
+            "cambio": true
+          },
+          {
+            "texto": "</LineaDetalle>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "MEDIO-PAGO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/MEDIO-PAGO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/MedioPago/TipoMedioPago",
+        "incorrecto": [
+          {
+            "texto": "<MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TipoMedioPago>99</TipoMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "MONEDA-TIPO-CAMBIO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/MONEDA-TIPO-CAMBIO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/CodigoTipoMoneda/TipoCambio",
+        "incorrecto": [
+          {
+            "texto": "  <CodigoMoneda>CRC</CodigoMoneda>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TipoCambio>2.00000</TipoCambio>",
+            "cambio": true
+          },
+          {
+            "texto": "</CodigoTipoMoneda>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <CodigoMoneda>CRC</CodigoMoneda>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TipoCambio>1.00000</TipoCambio>",
+            "cambio": true
+          },
+          {
+            "texto": "</CodigoTipoMoneda>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "OTROS-CARGOS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/OTROS-CARGOS.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "REFERENCIA-DATOS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/REFERENCIA-DATOS.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia es demasiado larga para mostrarla como fragmento."
+  },
+  "RESUMEN-COMPROBANTE": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-COMPROBANTE.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/MedioPago/TotalMedioPago",
+        "incorrecto": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>564057.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalComprobante",
+        "incorrecto": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>564057.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>563957.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "RESUMEN-DESCUENTOS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-DESCUENTOS.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalDescuentos",
+        "incorrecto": [
+          {
+            "texto": "<TotalVenta>511719.00000</TotalVenta>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalDescuentos>12741.40000</TotalDescuentos>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalVentaNeta>498977.60000</TotalVentaNeta>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<TotalVenta>511719.00000</TotalVenta>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalDescuentos>12641.40000</TotalDescuentos>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalVentaNeta>499077.60000</TotalVentaNeta>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/MedioPago/TotalMedioPago",
+        "incorrecto": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>563857.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalComprobante",
+        "incorrecto": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>563857.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>563957.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "RESUMEN-DESGLOSE-IMPUESTO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-DESGLOSE-IMPUESTO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalDesgloseImpuesto/TotalMontoImpuesto",
+        "incorrecto": [
+          {
+            "texto": "  <CodigoTarifaIVA>08</CodigoTarifaIVA>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMontoImpuesto>64980.08800</TotalMontoImpuesto>",
+            "cambio": true
+          },
+          {
+            "texto": "</TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <CodigoTarifaIVA>08</CodigoTarifaIVA>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMontoImpuesto>64880.08800</TotalMontoImpuesto>",
+            "cambio": true
+          },
+          {
+            "texto": "</TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "RESUMEN-EXONERACION": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-EXONERACION.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "RESUMEN-IMPUESTO-ASUMIDO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-IMPUESTO-ASUMIDO.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "RESUMEN-IMPUESTO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-IMPUESTO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalImpuesto",
+        "incorrecto": [
+          {
+            "texto": "</TotalDesgloseImpuesto>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalImpuesto>64980.08800</TotalImpuesto>",
+            "cambio": true
+          },
+          {
+            "texto": "<MedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "</TotalDesgloseImpuesto>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalImpuesto>64880.08800</TotalImpuesto>",
+            "cambio": true
+          },
+          {
+            "texto": "<MedioPago>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/MedioPago/TotalMedioPago",
+        "incorrecto": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>564057.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalComprobante",
+        "incorrecto": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>564057.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>563957.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "RESUMEN-OTROS-CARGOS": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-OTROS-CARGOS.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "RESUMEN-TOTALES-VENTA": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-TOTALES-VENTA.xml",
+    "casoValido": "validos/factura.xml",
+    "motivo": "La diferencia abarca demasiadas partes del comprobante."
+  },
+  "RESUMEN-VENTA-NETA": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/RESUMEN-VENTA-NETA.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalVentaNeta",
+        "incorrecto": [
+          {
+            "texto": "<TotalDescuentos>12641.40000</TotalDescuentos>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalVentaNeta>499177.60000</TotalVentaNeta>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "<TotalDescuentos>12641.40000</TotalDescuentos>",
+            "cambio": false
+          },
+          {
+            "texto": "<TotalVentaNeta>499077.60000</TotalVentaNeta>",
+            "cambio": true
+          },
+          {
+            "texto": "<TotalDesgloseImpuesto>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/MedioPago/TotalMedioPago",
+        "incorrecto": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>564057.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <TipoMedioPago>01</TipoMedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalMedioPago>563957.68800</TotalMedioPago>",
+            "cambio": true
+          },
+          {
+            "texto": "</MedioPago>",
+            "cambio": false
+          }
+        ]
+      },
+      {
+        "ruta": "/FacturaElectronica/ResumenFactura/TotalComprobante",
+        "incorrecto": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>564057.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  </MedioPago>",
+            "cambio": false
+          },
+          {
+            "texto": "  <TotalComprobante>563957.68800</TotalComprobante>",
+            "cambio": true
+          },
+          {
+            "texto": "</ResumenFactura>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "TELEFONO-FORMATO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/TELEFONO-FORMATO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/Emisor/Telefono/NumTelefono",
+        "incorrecto": [
+          {
+            "texto": "  <CodigoPais>506</CodigoPais>",
+            "cambio": false
+          },
+          {
+            "texto": "  <NumTelefono>1000000</NumTelefono>",
+            "cambio": true
+          },
+          {
+            "texto": "</Telefono>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "  <CodigoPais>506</CodigoPais>",
+            "cambio": false
+          },
+          {
+            "texto": "  <NumTelefono>10000000</NumTelefono>",
+            "cambio": true
+          },
+          {
+            "texto": "</Telefono>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  },
+  "VALOR-POSITIVO": {
+    "tipo": "01",
+    "casoInvalido": "invalidos/VALOR-POSITIVO.xml",
+    "casoValido": "validos/factura.xml",
+    "fragmentos": [
+      {
+        "ruta": "/FacturaElectronica/CondicionVenta",
+        "incorrecto": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>02</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<PlazoCredito>0</PlazoCredito>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ],
+        "corregido": [
+          {
+            "texto": "</Receptor>",
+            "cambio": false
+          },
+          {
+            "texto": "<CondicionVenta>01</CondicionVenta>",
+            "cambio": true
+          },
+          {
+            "texto": "<DetalleServicio>",
+            "cambio": false
+          }
+        ]
+      }
+    ]
+  }
+}

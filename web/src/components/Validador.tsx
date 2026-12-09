@@ -167,7 +167,7 @@ export function Validador() {
               onClick={validar}
               disabled={cargando}
               aria-busy={cargando}
-              className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:bg-[#194f74] disabled:cursor-wait disabled:opacity-70"
+              className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:bg-acento-oscuro disabled:cursor-wait disabled:opacity-70"
             >
               {cargando && <span className="indicador" aria-hidden="true" />}
               {cargando ? "Validando…" : "Validar"}
