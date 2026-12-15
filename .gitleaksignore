@@ -1,6 +1,6 @@
 # Falsos positivos revisados (regla generic-api-key). Cada línea es la huella de un hallazgo.
 
-# Los cuatro marcan la palabra "X509Certificate" en una declaración "PrivateKey llave, X509Certificate ..."
+# Los cuatro marcan el nombre del tipo del certificado en una declaración que recibe la llave y el certificado
 # (parámetros de un método o constructor y componentes de un record). No hay ningún valor de llave.
 a0307af5df2ecbc10f0d9b9461a040b108edf3cf:core/src/main/java/io/github/frandercc1234/comprobantecr/Firmador.java:generic-api-key:89
 a0307af5df2ecbc10f0d9b9461a040b108edf3cf:core/src/main/java/io/github/frandercc1234/comprobantecr/firma/FirmadorXades.java:generic-api-key:75
@@ -9,3 +9,6 @@ a0307af5df2ecbc10f0d9b9461a040b108edf3cf:core/src/test/java/io/github/frandercc1
 
 # Token ficticio de ejemplo en la documentación de una skill de terceros.
 407489e753c719b9362ff5b426ef944f1a876e4d:.claude/skills/playwright-best-practices/advanced/authentication-flows.md:generic-api-key:54
+
+# La primera versión de este archivo citaba esa declaración en un comentario.
+ab6bb1f9b601d7caddbcaddd32c11b773ac7a4ae:.gitleaksignore:generic-api-key:3
