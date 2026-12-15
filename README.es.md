@@ -1,5 +1,8 @@
 # comprobante-cr
 
+[![CI](https://github.com/Frandercc1234/comprobante-cr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frandercc1234/comprobante-cr/actions/workflows/ci.yml)
+[![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 [English](README.md) | Español
 
 Validador y firmador de comprobantes electrónicos de Costa Rica, versión 4.4. Librería Java, CLI, API REST y sitio web.
@@ -10,8 +13,47 @@ Demo: <https://comprobante-cr.vercel.app>
 
 ![Validador con cuatro errores, cada uno unido a su línea del XML](web/tests/capturas/validador-varios-errores-1440x900.png)
 
+## Ejemplo de salida
+
+Una factura sintética cuya clave lleva otra fecha ([CLAVE-FECHA.xml](core/src/test/resources/casos/invalidos/CLAVE-FECHA.xml)), validada con la CLI:
+
+```
+$ java -jar fe.jar validar CLAVE-FECHA.xml
+CLAVE-FECHA.xml: CON ERRORES (errores: 1, advertencias: 0)
+  Tipo: FacturaElectronica (01) - conjunto 4.4-2026-04 - 634 ms
+
+  ERROR CLAVE-FECHA  línea 3, columna 10  /FacturaElectronica/Clave
+    La clave dice 28/05/26, pero FechaEmision es 10/05/2026.
+    Cómo corregir: Genere la clave con la misma fecha de FechaEmision (posiciones 4 a 9 de la clave: día, mes y año).
+    Referencia: Anexos y Estructuras 4.4, nota 3, incisos b) a d) (p. 67); campo FechaEmision (p. 19)
+```
+
+El mismo archivo enviado a `POST /v1/validar`:
+
+```json
+{
+  "valido": false,
+  "tipo": "FACTURA",
+  "version": "4.4",
+  "conjuntoReglas": "4.4-2026-04",
+  "sinFirma": false,
+  "hallazgos": [
+    {
+      "reglaId": "CLAVE-FECHA",
+      "severidad": "ERROR",
+      "ubicacion": { "xpath": "/FacturaElectronica/Clave", "linea": 3, "columna": 10 },
+      "mensaje": "La clave dice 28/05/26, pero FechaEmision es 10/05/2026.",
+      "comoCorregir": "Genere la clave con la misma fecha de FechaEmision (posiciones 4 a 9 de la clave: día, mes y año).",
+      "referencia": "Anexos y Estructuras 4.4, nota 3, incisos b) a d) (p. 67); campo FechaEmision (p. 19)"
+    }
+  ],
+  "duracionMs": 288
+}
+```
+
 ## Contenido
 
+- [Ejemplo de salida](#ejemplo-de-salida)
 - [Qué es](#qué-es)
 - [Por qué](#por-qué)
 - [Instalación](#instalación)
@@ -23,6 +65,7 @@ Demo: <https://comprobante-cr.vercel.app>
 - [Métricas](#métricas)
 - [Arranque en frío de la API pública](#arranque-en-frío-de-la-api-pública)
 - [Limitaciones](#limitaciones)
+- [Cómo se construyó](#cómo-se-construyó)
 - [Contribuir y reportar errores](#contribuir-y-reportar-errores)
 - [Licencia](#licencia)
 
@@ -39,7 +82,7 @@ Para quién:
 
 ## Por qué
 
-Hacienda rechaza comprobantes con mensajes que a menudo no son claros, y las librerías existentes validan sobre todo el XSD. Este proyecto busca diferenciarse en cuatro puntos:
+Hacienda rechaza comprobantes con mensajes que a menudo no son claros, y validar solo contra el XSD no detecta errores como una clave con la fecha equivocada o totales que no cuadran. Este proyecto se concentra en cuatro puntos:
 
 1. **Reglas de negocio, no solo XSD.** Cada regla tiene un id, cita la nota o sección del Anexo de donde sale y trae un mensaje y una corrección en español. Las reglas que el proyecto decidió por su cuenta se marcan como tales (`CRITERIO_PROPIO`) y dan su razón.
 2. **Conjuntos de reglas versionados.** El vigente es `4.4-2026-04`; los cambios se registran en [docs/conjuntos-de-reglas.md](docs/conjuntos-de-reglas.md).
@@ -56,13 +99,13 @@ Para compilar se requiere Java 21 y Maven 3.9 o superior.
 
 ### CLI (`fe.jar`)
 
-Descargue `fe.jar` de la [página de releases](https://github.com/Frandercc1234/comprobante-cr/releases) del repositorio, si hay un release disponible, y ejecútelo con Java 21:
+Descargue `fe.jar` del [release v0.1.0](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0) y ejecútelo con Java 21:
 
 ```
 java -jar fe.jar --version
 ```
 
-Si todavía no hay release, compílelo desde el código fuente:
+O compílelo desde el código fuente:
 
 ```
 git clone https://github.com/Frandercc1234/comprobante-cr.git
@@ -235,6 +278,10 @@ La API pública corre en el plan gratuito de Render, que duerme el servicio tras
 - Las reglas son interpretaciones de los Anexos y Estructuras, cada una con su fuente citada, y pueden tener errores. Si encuentra uno, abra un issue.
 - Los XSD oficiales no se redistribuyen en este repositorio: se descargan en el primer uso desde `www.hacienda.go.cr` y se verifican con SHA-256 (vea [docs/fuentes.md](docs/fuentes.md) y los [ADR](docs/adr/)). La primera validación necesita red.
 - Ni este repositorio ni el sitio web guardan los XML que usted valida.
+
+## Cómo se construyó
+
+El código se escribió con [Claude Code](https://claude.com/claude-code) como herramienta, a partir del plan en [CLAUDE.md](CLAUDE.md). El autor definió el alcance, tomó las decisiones, revisó los resultados y aprobó el avance; además, otro agente de Claude revisaba los cambios antes de los commits. Las decisiones de arquitectura están en los [ADR](docs/adr/). Cada regla que no es de firma tiene su caso XML sintético, y las tres de firma (`FIRMA-*`) tienen pruebas propias.
 
 ## Contribuir y reportar errores
 

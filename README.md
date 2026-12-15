@@ -1,5 +1,8 @@
 # comprobante-cr
 
+[![CI](https://github.com/Frandercc1234/comprobante-cr/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Frandercc1234/comprobante-cr/actions/workflows/ci.yml)
+[![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 English | [Español](README.es.md)
 
 Validator and signer for Costa Rica electronic invoices (comprobantes electrónicos), version 4.4. Java library, CLI, REST API and website.
@@ -10,8 +13,47 @@ Demo: <https://comprobante-cr.vercel.app>
 
 ![Validator showing four errors, each one linked to its line in the XML (interface in Spanish)](web/tests/capturas/validador-varios-errores-1440x900.png)
 
+## Example output
+
+A synthetic invoice whose key carries a different date ([CLAVE-FECHA.xml](core/src/test/resources/casos/invalidos/CLAVE-FECHA.xml)), validated with the CLI (messages are in Spanish):
+
+```
+$ java -jar fe.jar validar CLAVE-FECHA.xml
+CLAVE-FECHA.xml: CON ERRORES (errores: 1, advertencias: 0)
+  Tipo: FacturaElectronica (01) - conjunto 4.4-2026-04 - 634 ms
+
+  ERROR CLAVE-FECHA  línea 3, columna 10  /FacturaElectronica/Clave
+    La clave dice 28/05/26, pero FechaEmision es 10/05/2026.
+    Cómo corregir: Genere la clave con la misma fecha de FechaEmision (posiciones 4 a 9 de la clave: día, mes y año).
+    Referencia: Anexos y Estructuras 4.4, nota 3, incisos b) a d) (p. 67); campo FechaEmision (p. 19)
+```
+
+The same file sent to `POST /v1/validar`:
+
+```json
+{
+  "valido": false,
+  "tipo": "FACTURA",
+  "version": "4.4",
+  "conjuntoReglas": "4.4-2026-04",
+  "sinFirma": false,
+  "hallazgos": [
+    {
+      "reglaId": "CLAVE-FECHA",
+      "severidad": "ERROR",
+      "ubicacion": { "xpath": "/FacturaElectronica/Clave", "linea": 3, "columna": 10 },
+      "mensaje": "La clave dice 28/05/26, pero FechaEmision es 10/05/2026.",
+      "comoCorregir": "Genere la clave con la misma fecha de FechaEmision (posiciones 4 a 9 de la clave: día, mes y año).",
+      "referencia": "Anexos y Estructuras 4.4, nota 3, incisos b) a d) (p. 67); campo FechaEmision (p. 19)"
+    }
+  ],
+  "duracionMs": 288
+}
+```
+
 ## Contents
 
+- [Example output](#example-output)
 - [What it is](#what-it-is)
 - [Why](#why)
 - [Installation](#installation)
@@ -23,6 +65,7 @@ Demo: <https://comprobante-cr.vercel.app>
 - [Metrics](#metrics)
 - [Cold start of the public API](#cold-start-of-the-public-api)
 - [Limitations](#limitations)
+- [How it was built](#how-it-was-built)
 - [Contributing and reporting errors](#contributing-and-reporting-errors)
 - [License](#license)
 
@@ -39,7 +82,7 @@ For whom:
 
 ## Why
 
-Hacienda rejects vouchers with messages that are often unclear, and the existing libraries mostly check only the XSD. This project aims to differ in four ways:
+Hacienda rejects vouchers with messages that are often unclear, and checking only the XSD misses errors such as a key with the wrong date or totals that do not add up. This project focuses on four things:
 
 1. **Business rules, not only the XSD.** Each rule has an id, cites the note or section of the Anexo it comes from, and carries a message and a fix in Spanish. Rules the project decided on its own are marked as such (`CRITERIO_PROPIO`) and give their reason.
 2. **Versioned rule sets.** The current set is `4.4-2026-04`; changes are logged in [docs/conjuntos-de-reglas.md](docs/conjuntos-de-reglas.md).
@@ -56,13 +99,13 @@ Requires Java 21 and Maven 3.9 or later to build.
 
 ### CLI (`fe.jar`)
 
-Download `fe.jar` from the [releases page](https://github.com/Frandercc1234/comprobante-cr/releases) of the repository, if a release is available there, and run it with Java 21:
+Download `fe.jar` from the [v0.1.0 release](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0) and run it with Java 21:
 
 ```
 java -jar fe.jar --version
 ```
 
-If there is no release yet, build it from source:
+Or build it from source:
 
 ```
 git clone https://github.com/Frandercc1234/comprobante-cr.git
@@ -235,6 +278,10 @@ The public API runs on the free plan of Render, which puts the service to sleep 
 - The rules are interpretations of the Anexos y Estructuras, each with its cited source, and may contain errors. If you find one, please open an issue.
 - The official XSD files are not redistributed in this repository: they are downloaded on first use from `www.hacienda.go.cr` and verified with SHA-256 (see [docs/fuentes.md](docs/fuentes.md) and the [ADRs](docs/adr/)). The first validation needs network access.
 - Neither this repository nor the website stores the XML files you validate.
+
+## How it was built
+
+The code was written with [Claude Code](https://claude.com/claude-code) as a tool, following the plan in [CLAUDE.md](CLAUDE.md). The author set the scope, made the decisions, reviewed the results and approved progress; a second Claude agent also reviewed changes before commits. Architecture decisions are recorded in the [ADRs](docs/adr/). Every non-signature rule has its own synthetic XML case, and the three signature rules (`FIRMA-*`) have their own tests.
 
 ## Contributing and reporting errors
 
