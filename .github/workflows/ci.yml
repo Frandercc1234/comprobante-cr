@@ -219,8 +219,14 @@ jobs:
       - name: Pruebas unitarias
         run: npm test
 
-      # Con la caché llena solo instala las librerías del sistema.
-      - name: Instalar navegadores
+      # Con la caché llena solo instala las librerías del sistema. En los PR solo Chromium (ahorra minutos de
+      # Actions en un repo privado); en push a main, los tres navegadores.
+      - name: Instalar navegadores (Chromium, en PR)
+        if: github.event_name == 'pull_request'
+        run: npx playwright install --with-deps chromium
+
+      - name: Instalar navegadores (Chromium, Firefox y WebKit)
+        if: github.event_name != 'pull_request'
         run: npx playwright install --with-deps chromium firefox webkit
 
       # Genera src/data y public/ejemplos (prebuild: copiar-datos.mjs).
@@ -241,8 +247,13 @@ jobs:
           fi
 
       # playwright.config.ts levanta la API y el sitio (en CI no reutiliza servidores). Incluye las pruebas @a11y
-      # (axe a 375 y 1440 px, movimiento reducido) en los tres navegadores: no hace falta una segunda corrida.
-      - name: Playwright (chromium, firefox y webkit)
+      # (axe a 375 y 1440 px, movimiento reducido): no hace falta una segunda corrida.
+      - name: Playwright (solo Chromium, en PR)
+        if: github.event_name == 'pull_request'
+        run: npx playwright test --project=chromium
+
+      - name: Playwright (Chromium, Firefox y WebKit)
+        if: github.event_name != 'pull_request'
         run: npx playwright test
 
       - name: Informe de Playwright si algo falló
