@@ -99,7 +99,7 @@ Para compilar se requiere Java 21 y Maven 3.9 o superior.
 
 ### CLI (`fe.jar`)
 
-Descargue `fe.jar` del [release v0.1.0](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0) y ejecútelo con Java 21:
+Descargue `fe.jar` del [release v0.1.0](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0), compruébelo con su [SHA256SUMS](https://github.com/Frandercc1234/comprobante-cr/releases/download/v0.1.0/SHA256SUMS) y ejecútelo con Java 21:
 
 ```
 java -jar fe.jar --version

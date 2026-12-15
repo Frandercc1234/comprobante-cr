@@ -99,7 +99,7 @@ Requires Java 21 and Maven 3.9 or later to build.
 
 ### CLI (`fe.jar`)
 
-Download `fe.jar` from the [v0.1.0 release](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0) and run it with Java 21:
+Download `fe.jar` from the [v0.1.0 release](https://github.com/Frandercc1234/comprobante-cr/releases/tag/v0.1.0), check it against its [SHA256SUMS](https://github.com/Frandercc1234/comprobante-cr/releases/download/v0.1.0/SHA256SUMS) and run it with Java 21:
 
 ```
 java -jar fe.jar --version
