@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import { Codigo } from "@/components/Codigo";
 import fuentes from "@/data/fuentes.json";
@@ -9,6 +10,11 @@ export const metadata: Metadata = {
   description:
     "Qué es comprobante-cr, qué hace con el XML, fuentes oficiales usadas y cómo usar la librería Java y la CLI.",
 };
+
+// Milisegundos con coma decimal: dos decimales bajo 10 ms, uno en adelante.
+function formatoMs(ms: number): string {
+  return (ms < 10 ? ms.toFixed(2) : ms.toFixed(1)).replace(".", ",");
+}
 
 const REPO = "https://github.com/Frandercc1234/comprobante-cr";
 
@@ -153,10 +159,21 @@ export default function PaginaAcerca() {
           <dd className="mono m-0 border-b border-linea py-2 text-right">{casos}</dd>
           <dt className="border-b border-linea py-2">Métodos de prueba en Java (core, CLI y API)</dt>
           <dd className="mono m-0 border-b border-linea py-2 text-right">{metricas.metodosDePruebaJava}</dd>
-          <dt className="border-b border-linea py-2">Tiempo de validación p50 y p95</dt>
-          <dd className="m-0 border-b border-linea py-2 text-right text-gris">Todavía sin medir</dd>
+          {metricas.tiempos.validacionMs.map((t) => (
+            <Fragment key={t.lineas}>
+              <dt className="border-b border-linea py-2">
+                Validación p50 y p95, factura de {t.lineas} {t.lineas === 1 ? "línea" : "líneas"}
+              </dt>
+              <dd className="mono m-0 border-b border-linea py-2 text-right">
+                {formatoMs(t.p50)} y {formatoMs(t.p95)} ms
+              </dd>
+            </Fragment>
+          ))}
         </dl>
-        <p className="text-xs text-gris">Las cantidades se cuentan al compilar este sitio. Los tiempos se publicarán cuando existan los benchmarks.</p>
+        <p className="text-xs text-gris">
+          Las cantidades se cuentan al compilar este sitio. Los tiempos se midieron con JMH el {metricas.tiempos.fecha} en {metricas.tiempos.maquina.cpu}, {String(metricas.tiempos.maquina.ramGb).replace(".", ",")} GB de memoria,{" "}
+          {metricas.tiempos.maquina.jdk}, con la JVM ya calentada. La primera validación tras arrancar tarda unos {metricas.tiempos.primeraValidacionMs.mediana} ms. Método y tabla completa en <span className="mono">docs/metricas.md</span>.
+        </p>
       </Seccion>
 
       <Seccion id="codigo" titulo="Código y publicación">

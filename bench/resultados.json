@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-12-15",
+  "comando": "bench/correr.sh",
+  "maquina": {
+    "cpu": "AMD Ryzen 5 4500U (6 núcleos, 6 hilos)",
+    "ramGb": 7.4,
+    "so": "Windows 11 Home (10.0.26300)",
+    "jdk": "Temurin 21.0.13+9 LTS",
+    "jmh": "1.37"
+  },
+  "validacionMs": [
+    { "lineas": 1, "p50": 1.76, "p95": 2.79, "promedio": 1.77, "error99": 0.17 },
+    { "lineas": 50, "p50": 5.96, "p95": 7.83, "promedio": 6.17, "error99": 0.21 },
+    { "lineas": 500, "p50": 51.3, "p95": 62.2, "promedio": 57.9, "error99": 12.3 }
+  ],
+  "primeraValidacionMs": { "corridas": 5, "mediana": 287, "minimo": 268, "maximo": 313, "segundaValidacion": 21 }
+}

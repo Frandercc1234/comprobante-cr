@@ -44,6 +44,21 @@
 
     <build>
         <plugins>
+            <!-- Publica las clases de prueba (generador de comprobantes sintéticos) como test-jar: el módulo
+                 bench las usa para armar facturas de 1, 50 y 500 líneas. Ojo: el test-jar queda adjunto al
+                 artefacto de core, así que un deploy lo publicaría (clasificador "tests"); el paso 19 debe
+                 excluirlo de la publicación en Maven Central. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

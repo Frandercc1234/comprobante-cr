@@ -115,7 +115,7 @@ test("desde un hallazgo del validador se llega a su regla", async ({ page }) => 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("CLAVE-FECHA");
 });
 
-test("acerca: limitaciones, fuentes, metricas sin tiempos inventados y boton copiar", async ({ page, context, browserName }) => {
+test("acerca: limitaciones, fuentes, metricas con tiempos medidos y boton copiar", async ({ page, context, browserName }) => {
   // Solo Chromium deja conceder el permiso y leer el portapapeles. En Firefox y WebKit se anota lo que la
   // pagina escribe, sin dejar de llamar a la API real: si fallara, apareceria «No se pudo copiar».
   const chromium = browserName === "chromium";
@@ -134,7 +134,11 @@ test("acerca: limitaciones, fuentes, metricas sin tiempos inventados y boton cop
   await expect(page.getByText("no se ha probado contra la plataforma de Hacienda")).toBeVisible();
   await expect(page.getByText("ANEXOS_Y_ESTRUCTURAS_V4.4.pdf")).toBeVisible();
   await expect(page.getByText("6e093226b29b38c5c8de825f70c1b1cb8ed81e2f4a6eb0b3ff52708fc1eb2769", { exact: false })).toBeVisible();
-  await expect(page.getByText("Todavía sin medir")).toBeVisible();
+  // Los tiempos salen de bench/resultados.json (medidos con JMH), no se escriben a mano en la pagina.
+  await expect(page.getByText("Todavía sin medir")).toHaveCount(0);
+  await expect(page.getByText("Validación p50 y p95, factura de 500 líneas")).toBeVisible();
+  await expect(page.getByText("1,76 y 2,79 ms")).toBeVisible();
+  await expect(page.getByText("se midieron con JMH", { exact: false })).toBeVisible();
   await expect(page.getByText("pendiente de publicación").first()).toBeVisible();
   await expect(page.getByText("cuando el repositorio sea público", { exact: false })).toBeVisible();
   await expect(page.getByText("(privado por ahora)", { exact: false })).toBeVisible();

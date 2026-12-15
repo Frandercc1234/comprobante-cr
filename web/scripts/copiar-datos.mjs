@@ -4,7 +4,7 @@
 //  - casos sinteticos de core                 -> public/ejemplos/*.xml
 //  - fragmentos (caso invalido vs valido)     -> src/data/fragmentos-reglas.json
 //  - docs/fuentes.md                          -> src/data/fuentes.json
-//  - cantidad de reglas, casos y pruebas      -> src/data/metricas.json
+//  - cantidad de reglas, casos y pruebas, y los tiempos medidos (bench/resultados.json) -> src/data/metricas.json
 // Si falta el origen y el destino ya existe, se usa el destino y se avisa; si faltan los dos, falla.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -78,7 +78,8 @@ conRespaldo("fuentes.json", [fuentesOrigen], join(web, "src/data/fuentes.json"),
   escribirJson(join(web, "src/data/fuentes.json"), parsearFuentes(readFileSync(fuentesOrigen, "utf8")));
 });
 
-// 5. Metricas contadas en el build (los tiempos p50 y p95 llegan con el paso 16).
+// 5. Metricas: las cantidades se cuentan en el build; los tiempos p50 y p95 los publica bench/resultados.json
+// (medicion del paso 16, ver docs/metricas.md).
 function archivosJava(dir) {
   if (!existsSync(dir)) return [];
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -86,7 +87,8 @@ function archivosJava(dir) {
   );
 }
 const dirsPrueba = ["core", "cli", "api"].map((m) => join(raiz, m, "src/test/java"));
-conRespaldo("metricas.json", [reglasOrigen, join(casos, "invalidos"), ...dirsPrueba], join(web, "src/data/metricas.json"), () => {
+const benchResultados = join(raiz, "bench/resultados.json");
+conRespaldo("metricas.json", [reglasOrigen, join(casos, "invalidos"), benchResultados, ...dirsPrueba], join(web, "src/data/metricas.json"), () => {
   const reglas = JSON.parse(readFileSync(reglasOrigen, "utf8"));
   const contarXml = (d) => readdirSync(join(casos, d)).filter((f) => f.endsWith(".xml")).length;
   let pruebas = 0;
@@ -99,6 +101,7 @@ conRespaldo("metricas.json", [reglasOrigen, join(casos, "invalidos"), ...dirsPru
     casosValidos: contarXml("validos"),
     casosInvalidos: contarXml("invalidos"),
     metodosDePruebaJava: pruebas,
+    tiempos: JSON.parse(readFileSync(benchResultados, "utf8")),
   });
 });
 
