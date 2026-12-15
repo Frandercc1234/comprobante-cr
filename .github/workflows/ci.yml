@@ -73,6 +73,28 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Busca llaves y contraseñas en todo el historial. Las excepciones revisadas están en .gitleaksignore.
+  gitleaks:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: gitleaks sobre el historial
+        env:
+          IMAGEN: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f # v8.30.1
+        run: |
+          set -o pipefail
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo "$IMAGEN" git . --redact --no-banner --no-color -v 2>&1 | tee "$RUNNER_TEMP/gitleaks.log"
+          # Si git falla dentro del contenedor, gitleaks puede no revisar nada y terminar bien.
+          grep -qE '[1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.log"
+
   # Pasos del paso 11: códigos de salida de la CLI sobre los casos sintéticos.
   cli-smoke:
     needs: java
