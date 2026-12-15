@@ -55,7 +55,7 @@ jobs:
             echo "El tag '$TAG' no cumple vMAYOR.MENOR.PARCHE (por ejemplo v0.1.0)."
             exit 1
           fi
-          git fetch --no-tags origin main
+          # origin/main ya viene del checkout (fetch-depth: 0). No se hace fetch: no quedan credenciales en la copia.
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "El commit del tag $TAG no está en main. Un release sale solo de main."
             exit 1
