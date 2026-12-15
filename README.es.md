@@ -8,6 +8,8 @@ Validador y firmador de comprobantes electrónicos de Costa Rica, versión 4.4. 
 
 Demo: <https://comprobante-cr.vercel.app>
 
+![Validador con cuatro errores, cada uno unido a su línea del XML](web/tests/capturas/validador-varios-errores-1440x900.png)
+
 ## Contenido
 
 - [Qué es](#qué-es)

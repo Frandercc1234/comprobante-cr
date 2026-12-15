@@ -8,6 +8,8 @@ Validator and signer for Costa Rica electronic invoices (comprobantes electróni
 
 Demo: <https://comprobante-cr.vercel.app>
 
+![Validator showing four errors, each one linked to its line in the XML (interface in Spanish)](web/tests/capturas/validador-varios-errores-1440x900.png)
+
 ## Contents
 
 - [What it is](#what-it-is)
