@@ -12,15 +12,19 @@ on:
 permissions:
   contents: read
 
+# El evento va en el grupo para que la corrida semanal o manual no cancele la CI de un push a main (ni al revés).
+# Solo se cancelan corridas viejas de un mismo PR; los push a main terminan todos.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   java:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,8 +45,214 @@ jobs:
           path: ~/.comprobante-cr/xsd
           key: xsd-${{ hashFiles('core/src/main/resources/xsd/conjunto-*.properties') }}
 
+      # Incluye CoberturaReglasTest y JaCoCo (mínimo 85 % de líneas en core, ver core/pom.xml).
       - name: Compilar y probar
         run: mvn -B verify
+
+      # CoberturaReglasTest ya falla si docs/reglas.md difiere del catálogo; aquí se comprueba de nuevo
+      # que el archivo commiteado quedó igual tras la corrida.
+      - name: docs/reglas.md sin diferencias
+        run: git diff --exit-code -- docs/reglas.md
+
+      # Lo que reusan los otros jobs, para no compilar de nuevo. Retención de un día.
+      - name: Guardar fe.jar
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fe-jar
+          path: cli/target/fe.jar
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Guardar jar de la API y catálogo de reglas
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: api-y-reglas
+          path: |
+            api/target/comprobante-cr-api.jar
+            core/target/reglas.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # Pasos del paso 11: códigos de salida de la CLI sobre los casos sintéticos.
+  cli-smoke:
+    needs: java
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Traer fe.jar
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fe-jar
+          path: cli/target
+
+      # Los casos válidos vienen firmados: se validan sin la opción --sin-firma.
+      - name: Humo de la CLI
+        run: |
+          java -jar cli/target/fe.jar --version
+
+          codigo=0
+          java -jar cli/target/fe.jar validar core/src/test/resources/casos/validos/factura.xml || codigo=$?
+          test "$codigo" -eq 0 || { echo "validar de una factura válida debía salir con 0 y salió con $codigo"; exit 1; }
+
+          codigo=0
+          java -jar cli/target/fe.jar validar core/src/test/resources/casos/invalidos/CLAVE-FECHA.xml || codigo=$?
+          test "$codigo" -eq 1 || { echo "validar de CLAVE-FECHA debía salir con 1 y salió con $codigo"; exit 1; }
+
+          codigo=0
+          java -jar cli/target/fe.jar validar no-existe.xml || codigo=$?
+          test "$codigo" -eq 2 || { echo "validar de un archivo inexistente debía salir con 2 y salió con $codigo"; exit 1; }
+
+  # Construye la imagen de producción. El Dockerfile descarga los XSD de www.hacienda.go.cr y verifica su SHA-256
+  # (ADR 0001): si el runner no llega a Hacienda, el build falla aquí y se ve el error completo.
+  api-docker:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      IMAGEN: comprobante-cr-api:ci
+      CONTENEDOR: cc-api-ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construir la imagen
+        run: docker build -t "$IMAGEN" -f api/Dockerfile .
+
+      # Límite de 300 MB, el criterio del paso 12 (Render free da 512 MB). El puerto solo se publica en el loopback del runner.
+      - name: Arrancar con 300 MB de memoria
+        run: docker run -d --name "$CONTENEDOR" --memory=300m --memory-swap=300m -p 127.0.0.1:8080:8080 "$IMAGEN"
+
+      - name: Salud y validación de CLAVE-FECHA
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"'; then break; fi
+            if [ "$i" -eq 60 ]; then echo "La API no respondió health en 2 minutos"; docker logs "$CONTENEDOR"; exit 1; fi
+            sleep 2
+          done
+          curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health; echo
+
+          estado=$(curl -sS --max-time 30 -o respuesta.json -w '%{http_code}' -X POST -H 'Content-Type: application/xml' \
+            --data-binary @core/src/test/resources/casos/invalidos/CLAVE-FECHA.xml http://127.0.0.1:8080/v1/validar)
+          test "$estado" = 200 || { echo "POST /v1/validar devolvió $estado, se esperaba 200"; exit 1; }
+          jq -e '.valido == false and ([.hallazgos[].reglaId] | index("CLAVE-FECHA"))' respuesta.json > /dev/null \
+            || { echo "La respuesta no trae valido=false con CLAVE-FECHA"; exit 1; }
+
+      - name: Estado del contenedor si algo falló
+        if: failure()
+        run: docker logs "$CONTENEDOR" || true
+
+      - name: Borrar el contenedor
+        if: always()
+        run: docker rm -f "$CONTENEDOR" || true
+
+  web:
+    needs: java
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Jar de la API y reglas.json del job java (Playwright arranca la API con ../api/target/comprobante-cr-api.jar
+      # y el prebuild de la web lee core/target/reglas.json).
+      - name: Traer jar de la API y catálogo de reglas
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: api-y-reglas
+          path: ${{ github.workspace }}
+
+      # La API local necesita los XSD en ~/.comprobante-cr/xsd: es la misma caché (misma llave) que guardó el job java.
+      # Sin restore-keys. Si no existe, la API los descarga de Hacienda al arrancar.
+      - name: Caché de XSD de Hacienda
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.comprobante-cr/xsd
+          key: xsd-${{ hashFiles('core/src/main/resources/xsd/conjunto-*.properties') }}
+
+      # Los navegadores se guardan por versión de Playwright (cambia con package-lock.json).
+      - name: Caché de navegadores de Playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Pruebas unitarias
+        run: npm test
+
+      # Con la caché llena solo instala las librerías del sistema.
+      - name: Instalar navegadores
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      # Genera src/data y public/ejemplos (prebuild: copiar-datos.mjs).
+      - name: Compilar el sitio
+        run: npm run build
+
+      # Lo que se commitea (Vercel no corre Maven) debe coincidir con lo que genera el build: reglas.json, ejemplos,
+      # fragmentos, fuentes y metricas.json. También falla si el build crea archivos nuevos.
+      - name: Datos generados al día
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          estado=$(git status --porcelain -- web/src/data web/public/ejemplos)
+          if [ -n "$estado" ]; then
+            echo "Los datos generados no coinciden con los commiteados:"
+            echo "$estado"
+            git --no-pager diff -- web/src/data web/public/ejemplos | head -80
+            exit 1
+          fi
+
+      # playwright.config.ts levanta la API y el sitio (en CI no reutiliza servidores). Incluye las pruebas @a11y
+      # (axe a 375 y 1440 px, movimiento reducido) en los tres navegadores: no hace falta una segunda corrida.
+      - name: Playwright (chromium, firefox y webkit)
+        run: npx playwright test
+
+      - name: Informe de Playwright si algo falló
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-resultados
+          path: web/test-results
+          if-no-files-found: ignore
+          retention-days: 3
 
   # Comprueba contra los servidores de Hacienda que los 5 archivos se descargan con el hash esperado.
   # No bloquea los PR: si Hacienda cambia un XSD o rechaza a GitHub, se ve aquí sin tumbar el resto.
@@ -50,6 +260,8 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

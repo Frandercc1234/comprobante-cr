@@ -1,29 +1,29 @@
 # Graph Report - comprobante-cr  (2026-12-15)
 
 ## Corpus Check
-- 244 files · ~125,728 words
+- 244 files · ~126,885 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 61 file(s) not represented in the graph (top: .xml 50, (none) 6, .properties 3)
 
 ## Summary
-- 2686 nodes · 8713 edges · 113 communities (63 shown, 50 thin omitted)
+- 2718 nodes · 8763 edges · 114 communities (72 shown, 42 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 786 edges (avg confidence: 0.85)
 - Token cost: 142,747 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3a2050be`
+- Built from commit: `00110103`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Workflow de CI
+- with
 - comprobante-cr Blueprint
 - package.json
 - DESIGN.md — dirección visual
 - .reemplazarTexto
 - FirmaTest
 - ADR 0003: Límite de tamaño del XML en core
-- .sinXsd
+- .porDefecto
 - CargadorEsquemas
 - Módulos Maven
 - POM padre
@@ -43,44 +43,42 @@
 - .limpiar
 - ReglaDeFirma
 - Verificacion
-- org.w3c.dom.Element
-- ReglaBase
-- .firmar
+- ReglaDeCalculo
+- .evaluar
 - Hallazgo
 - CapturaRegistro.java
 - ConfiguracionApi.java
 - Regla
 - ConstructorDom.java
-- EntradaLs
-- CargadorEsquemas
+- .evaluar
+- .escribir
 - ValidadorTest
 - .esProblema
-- .porDefecto
 - .leer
 - `4.4-2026-04` (vigente)
 - .titulo
 - org.junit.jupiter.api.Test
 - jakarta.servlet.http.HttpServletResponse
 - ReglasDocumentoTest
-- TraductorMensajesXsdTest
-- org.junit.jupiter.params.ParameterizedTest
-- Mutaciones
-- .verificar
+- steps
+- .decimal
+- org.junit.jupiter.api.Test
+- Terminos
 - ioexception
 - TipoComprobante
-- LimiteProfundidadTest
-- Métricas
-- ErroresYActuator
-- .firmar
+- api-docker
+- cli-smoke
+- web
 - Hallazgo
+- on
 - EditorXml.tsx
-- .motorLento
+- ManejadorEditor
 - ErrorDeUso
 - api.ts
 - Validador.tsx
 - PoliticaFirma
 - ResumenDesgloseImpuesto
-- Regla
+- Prefijos
 - LimitadorPorIp
 - FiltroEntrada.java
 - dependencies
@@ -89,7 +87,7 @@
 - tomcat
 - api
 - compilerOptions
-- .evaluar
+- jobs
 - application.yml
 - FeCli
 - web
@@ -98,16 +96,17 @@
 - .call
 - health
 - correr.sh
-- LineaDescuento
+- .detectar
 - ApiApplication
 - server
-- LineaImpuestoNeto
+- descarga-real
 - layout.tsx
 - FirmadorXades
 - ValvulaErrores.java
 - .clave
-- ResumenDescuentos
-- .porDefecto
+- standardcharsets
+- java
+- eslint-config-next
 - catalogo.ts
 - Catálogo de reglas contrastado con el Anexo 4.4
 - fragmentos.d.mts
@@ -119,7 +118,7 @@
 - ControladorErrores.java
 - mvc
 - MAX_TROZOS
-- colores.test.ts
+- focoVisible
 - postcss.config.mjs
 - Revisión de diseño, accesibilidad y responsive (paso 15)
 - Descarga de XSD con verificación SHA-256
@@ -158,35 +157,47 @@
 - **Flujo de validar: lectura, tipo, XSD, reglas, resultado** — claude_lectorseguro, claude_detectortipo, claude_validadorxsd, claude_motorreglas, claude_resultado [EXTRACTED 1.00]
 - **Metáfora de la hoja de revisión en la UI** — design_hoja_de_revision, design_anotacion_hallazgo, design_sello_resultado, design_paleta, design_tipografia [INFERRED 0.85]
 
-## Communities (113 total, 50 thin omitted)
+## Communities (114 total, 42 thin omitted)
 
-### Community 0 - "Workflow de CI"
-Cohesion: 0.06
-Nodes (34): concurrency, cancel-in-progress, group, if, runs-on, steps, timeout-minutes, if (+26 more)
+### Community 0 - "with"
+Cohesion: 0.17
+Nodes (12): with, cache, cache-dependency-path, distribution, if-no-files-found, java-version, key, name (+4 more)
 
 ### Community 1 - "comprobante-cr Blueprint"
 Cohesion: 0.09
 Nodes (20): comprobante-cr Blueprint, Despliegue en Render y Vercel, Graphify (mapa del código), Publicación en Maven Central, Orden de construcción (pasos A-19), ADR 0001: Descarga de esquemas en el primer uso, Riesgo: HTTP 400 inconsistente de hacienda.go.cr, ADR 0002: XSD vigentes desde www.hacienda.go.cr, con caché y directorio manual (+12 more)
 
 ### Community 2 - "package.json"
-Cohesion: 0.09
-Nodes (29): @axe-core/playwright, eslint, eslint-config-next, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, tailwindcss, @tailwindcss/postcss, @types/node (+21 more)
+Cohesion: 0.10
+Nodes (26): @axe-core/playwright, eslint, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans, tailwindcss, @tailwindcss/postcss, @types/node, @types/react (+18 more)
 
 ### Community 3 - "DESIGN.md — dirección visual"
 Cohesion: 0.13
 Nodes (18): ExportadorCatalogo / reglas.json, LectorSeguro (parser XML endurecido), Sitio web Next.js (validador, reglas, acerca), Composición (herramienta como página principal), DESIGN.md — dirección visual, Movimiento (120-200 ms, ease-out), Paleta (papel, tinta, corrector), Lista de prohibiciones (señales de diseño IA) (+10 more)
 
+### Community 5 - "FirmaTest"
+Cohesion: 0.07
+Nodes (7): Algoritmos, VerificacionFirma, Credencial, FiltroYEnvolturaTest, FirmaArtesanal, FirmaTest, P12
+
 ### Community 6 - "ADR 0003: Límite de tamaño del XML en core"
 Cohesion: 0.40
 Nodes (4): ADR 0003: Límite de tamaño del XML en core, Consecuencias, Contexto, Decisión
 
+### Community 7 - ".porDefecto"
+Cohesion: 0.07
+Nodes (13): LimiteProfundidadTest, LimiteTamanoTest, OpcionesValidacionTest, ValidadorReglasTest, Regla, EsquemasRealesTest, Cantidades, Cómo repetir (+5 more)
+
 ### Community 8 - "CargadorEsquemas"
-Cohesion: 0.08
-Nodes (8): ConjuntoXsd, ArchivoXsd, Descargador, Intento, ConjuntoXsdTest, DescargaYCacheTest, ServidorLocal, Respuesta
+Cohesion: 0.05
+Nodes (11): PrepararEsquemas, CargadorEsquemas, EntradaLs, ConjuntoXsd, ArchivoXsd, Descargador, Intento, ConjuntoXsdTest (+3 more)
 
 ### Community 9 - "Módulos Maven"
 Cohesion: 0.50
 Nodes (4): io.github.frandercc1234:comprobante-cr-api, io.github.frandercc1234:comprobante-cr-bench, io.github.frandercc1234:comprobante-cr-cli, io.github.frandercc1234:comprobante-cr-core
+
+### Community 11 - "org.w3c.dom.Document"
+Cohesion: 0.17
+Nodes (3): Lectura, MapaLineas, Posicion
 
 ### Community 14 - "Catálogo de reglas"
 Cohesion: 0.05
@@ -201,7 +212,7 @@ Cohesion: 0.09
 Nodes (23): API REST (/v1/validar, /v1/reglas), Catálogo inicial de reglas de negocio, CLI fe, CoberturaReglasTest, ContextoValidacion, DetectorTipo, Firma XAdES-EPES con Apache Santuario, Firmador (fachada de firma) (+15 more)
 
 ### Community 18 - "LineaCaso"
-Cohesion: 0.16
+Cohesion: 0.15
 Nodes (3): LineaCaso, Descuento, Impuesto
 
 ### Community 19 - "ReglaDeClave"
@@ -209,12 +220,12 @@ Cohesion: 0.08
 Nodes (10): ClaveConsecutivo, ClaveDigitos, ClaveEmisor, ClaveFecha, ClavePais, ClaveSituacion, ConsecutivoFormato, ConsecutivoTipo (+2 more)
 
 ### Community 20 - "copiar-datos.mjs"
-Cohesion: 0.10
-Nodes (23): vitest, vitest@^5.1.2, archivosJava(), benchResultados, casos, dirsPrueba, ejemplos, fuentesOrigen (+15 more)
+Cohesion: 0.07
+Nodes (29): archivosJava(), benchResultados, casos, dirsPrueba, ejemplos, fuentesOrigen, raiz, reglasDestino (+21 more)
 
 ### Community 21 - "LectorSeguro.java"
-Cohesion: 0.08
-Nodes (8): DetectorTipo, Deteccion, LectorSeguro, DoctypeEncontrado, DefaultHandler2, Lectura, Mensajes, Ubicacion
+Cohesion: 0.13
+Nodes (3): LectorSeguro, DoctypeEncontrado, DefaultHandler2
 
 ### Community 22 - ".generar"
 Cohesion: 0.05
@@ -228,17 +239,13 @@ Nodes (8): Comando, Entorno, Formato, json, texto, Reglas, Validar, Verificar
 Cohesion: 0.25
 Nodes (3): FirmaIntegridad, FirmaXades, ReglaDeFirma
 
-### Community 27 - "org.w3c.dom.Element"
+### Community 27 - "ReglaDeCalculo"
 Cohesion: 0.06
-Nodes (19): Clase, MERCANCIA, SERVICIO, LineaBaseImponible, LineaExoneracion, LineaImpuesto, Linea, LineaMontoTotal (+11 more)
-
-### Community 28 - "ReglaBase"
-Cohesion: 0.06
-Nodes (16): CabysFormato, CondicionVenta, CondicionVentaTrece, FechaFormato, FechaFutura, FechaHora, MedioPago, MonedaTipoCambio (+8 more)
+Nodes (16): LineaDescuento, LineaExoneracion, LineaImpuestoNeto, LineaMontoTotal, LineaSubtotal, LineaTarifaCodigo, LineaTotal, ReglaDeCalculo (+8 more)
 
 ### Community 30 - "Hallazgo"
-Cohesion: 0.13
-Nodes (11): ResumenImpuesto, ResumenImpuestoAsumido, ResumenOtrosCargos, FirmaPresente, Origen, ANEXO, CRITERIO_PROPIO, Hallazgo (+3 more)
+Cohesion: 0.08
+Nodes (23): CabysFormato, CondicionVenta, CondicionVentaTrece, FechaFormato, MedioPago, MonedaTipoCambio, OtrosCargos, ReferenciaDatos (+15 more)
 
 ### Community 31 - "CapturaRegistro.java"
 Cohesion: 0.16
@@ -250,55 +257,75 @@ Nodes (3): ConfiguracionApi, ProcesadorCors, PropiedadesApi
 
 ### Community 33 - "Regla"
 Cohesion: 0.06
-Nodes (9): MotorReglas, Regla, CoberturaReglasTest, ContextoValidacionTest, ExportadorCatalogoTest, JsonMinimo, MotorReglasTest, ReglaRota (+1 more)
+Nodes (9): Reglas, ExportadorCatalogo, MotorReglas, Regla, CoberturaReglasTest, ExportadorCatalogoTest, JsonMinimo, MotorReglasTest (+1 more)
+
+### Community 35 - ".evaluar"
+Cohesion: 0.25
+Nodes (4): ResumenTotalesVenta, Nombres, Rango, Suma
 
 ### Community 38 - ".esProblema"
-Cohesion: 0.05
-Nodes (11): ClienteHttp, Multipart, LimiteUsoTest, ProteccionesHttpTest, TiempoMaximoTest, ValidacionApiTest, Multipart, Reglas (+3 more)
+Cohesion: 0.06
+Nodes (10): ClienteHttp, Multipart, LimiteUsoTest, ProteccionesHttpTest, TiempoMaximoTest, ValidacionApiTest, Multipart, Tamano (+2 more)
 
 ### Community 41 - "`4.4-2026-04` (vigente)"
 Cohesion: 0.25
 Nodes (8): `4.4-2026-04` (vigente), Conjuntos de reglas, Corregidas (mismo id), Diferencias con el Anexo que se documentan, Eliminadas, Nuevas, Pendientes para la segunda versión, Precisiones de las reglas de cálculo
 
 ### Community 42 - ".titulo"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (3): ControladorValidacion, MotorValidacion, ServicioValidacion
 
-### Community 44 - "jakarta.servlet.http.HttpServletResponse"
-Cohesion: 0.12
-Nodes (3): ApiException, ManejadorErrores, Problemas
+### Community 46 - "steps"
+Cohesion: 0.47
+Nodes (9): steps, steps, steps, steps, if, name, run, uses (+1 more)
 
-### Community 49 - "Mutaciones"
-Cohesion: 0.13
-Nodes (3): Mutaciones, Abierto, Elemento
+### Community 49 - "org.junit.jupiter.api.Test"
+Cohesion: 0.08
+Nodes (5): ErroresYActuator, Mutaciones, Abierto, Elemento, TraductorMensajesXsdTest
+
+### Community 50 - "Terminos"
+Cohesion: 0.33
+Nodes (6): vitest, vitest@^5.1.2, Terminos(), partirTerminos(), Trozo, terminos()
 
 ### Community 51 - "ioexception"
-Cohesion: 0.11
-Nodes (4): CatalogoReglas, ConjuntoReglas, ExportadorCatalogo, CatalogoReglasTest
+Cohesion: 0.15
+Nodes (4): CatalogoReglas, ConjuntoReglas, Mensajes, CatalogoReglasTest
 
 ### Community 52 - "TipoComprobante"
 Cohesion: 0.09
-Nodes (10): OpcionesValidacion, Resultado, TipoComprobante, FACTURA, NOTA_CREDITO, NOTA_DEBITO, TIQUETE, Validador (+2 more)
+Nodes (9): OpcionesValidacion, TipoComprobante, FACTURA, NOTA_CREDITO, NOTA_DEBITO, TIQUETE, Validador, FirmaDePrueba (+1 more)
 
-### Community 54 - "Métricas"
+### Community 54 - "api-docker"
 Cohesion: 0.25
-Nodes (7): Cantidades, Cómo repetir, Metodología, Máquina y entorno, Métricas, Primera validación (JVM nueva), Tiempo de validación
+Nodes (8): env, if, permissions, runs-on, timeout-minutes, CONTENEDOR, IMAGEN, api-docker
+
+### Community 55 - "cli-smoke"
+Cohesion: 0.25
+Nodes (8): needs, permissions, runs-on, timeout-minutes, cli-smoke, permissions, contents, permissions
+
+### Community 56 - "web"
+Cohesion: 0.29
+Nodes (7): run, web, working-directory, defaults, needs, runs-on, timeout-minutes
 
 ### Community 57 - "Hallazgo"
-Cohesion: 0.06
-Nodes (8): Detalle, Categoria, EXENTO, GRAVADO, NO_SUJETO, LineaTarifaCodigo, ContextoValidacion, ValorPositivo
+Cohesion: 0.05
+Nodes (14): Detalle, Categoria, EXENTO, GRAVADO, NO_SUJETO, Clase, MERCANCIA, SERVICIO (+6 more)
+
+### Community 58 - "on"
+Cohesion: 0.29
+Nodes (7): on, pull_request, push, schedule, workflow_dispatch, branches, cron
 
 ### Community 59 - "EditorXml.tsx"
-Cohesion: 0.09
-Nodes (22): react, campoMarcas, EstadoMarcas, EVENTO_GEOMETRIA, fijarActiva, fijarMarcas, ManejadorEditor, Marca (+14 more)
+Cohesion: 0.13
+Nodes (20): react, react@^19.3.1, campoMarcas, EstadoMarcas, EVENTO_GEOMETRIA, fijarActiva, fijarMarcas, Marca (+12 more)
 
 ### Community 62 - "api.ts"
-Cohesion: 0.18
-Nodes (16): codigoPorEstado(), entero(), ErrorValidacion, esObjeto(), hallazgo(), MENSAJES_ERROR, OpcionesValidar, parsearResultado() (+8 more)
+Cohesion: 0.16
+Nodes (18): codigoPorEstado(), entero(), ErrorValidacion, esObjeto(), hallazgo(), MENSAJES_ERROR, OpcionesValidar, parsearResultado() (+10 more)
 
 ### Community 63 - "Validador.tsx"
-Cohesion: 0.21
-Nodes (13): Pagina(), EditorXml(), Props, SelectorEjemplos(), SIN_HALLAZGOS, Validador(), cargarTexto(), elegirEjemplo() (+5 more)
+Cohesion: 0.19
+Nodes (14): Pagina(), EditorXml(), Props, SelectorEjemplos(), suscribir(), useEsEscritorio(), SIN_HALLAZGOS, Validador() (+6 more)
 
 ### Community 65 - "ResumenDesgloseImpuesto"
 Cohesion: 0.31
@@ -313,8 +340,8 @@ Cohesion: 0.13
 Nodes (4): EnCursoPorCliente, FiltroEntrada, FiltroLimiteUso, FiltroRespuesta
 
 ### Community 70 - "dependencies"
-Cohesion: 0.12
-Nodes (17): @codemirror/commands, @codemirror/lang-xml, @codemirror/language, @codemirror/state, @codemirror/view, @lezer/highlight, react-dom, dependencies (+9 more)
+Cohesion: 0.13
+Nodes (15): @codemirror/commands, @codemirror/lang-xml, @codemirror/language, @codemirror/state, @codemirror/view, @lezer/highlight, react-dom, dependencies (+7 more)
 
 ### Community 72 - "spring"
 Cohesion: 0.17
@@ -332,6 +359,10 @@ Nodes (11): api, cola-validacion, cors-origins, hilos-validacion, limite-por-min
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
+### Community 76 - "jobs"
+Cohesion: 0.33
+Nodes (5): concurrency, cancel-in-progress, group, jobs, name
+
 ### Community 77 - "application.yml"
 Cohesion: 0.22
 Nodes (8): enabled, env, org.apache.xml.security, root, logging, level, management, info
@@ -345,8 +376,8 @@ Cohesion: 0.25
 Nodes (8): include-binding-errors, include-exception, include-message, include-path, include-stacktrace, whitelabel, error, enabled
 
 ### Community 81 - "tipos.ts"
-Cohesion: 0.28
-Nodes (10): Props, ResumenResultado(), Resultado, Ubicacion, contar(), formatearBytes(), NOMBRES_TIPO, nombreTipo() (+2 more)
+Cohesion: 0.31
+Nodes (9): Props, ResumenResultado(), Resultado, contar(), formatearBytes(), NOMBRES_TIPO, nombreTipo(), plural() (+1 more)
 
 ### Community 83 - "health"
 Cohesion: 0.29
@@ -356,17 +387,25 @@ Nodes (7): health, access, probes, show-components, show-details, endpoint, enab
 Cohesion: 0.33
 Nodes (6): enabled, server, compression, forward-headers-strategy, max-http-request-header-size, port
 
+### Community 88 - "descarga-real"
+Cohesion: 0.40
+Nodes (5): if, permissions, runs-on, timeout-minutes, descarga-real
+
 ### Community 89 - "layout.tsx"
 Cohesion: 0.11
-Nodes (14): next, api, cabeceras, config, csp, metadata, mono, RootLayout() (+6 more)
+Nodes (15): next, api, cabeceras, config, csp, next@^16.5.1, metadata, mono (+7 more)
 
-### Community 90 - "FirmadorXades"
-Cohesion: 0.13
-Nodes (3): FirmadorXades, Algoritmos, Credencial
+### Community 94 - "java"
+Cohesion: 0.40
+Nodes (5): if, permissions, runs-on, timeout-minutes, java
+
+### Community 95 - "eslint-config-next"
+Cohesion: 0.50
+Nodes (3): eslint-config-next, config, eslint-config-next@^16.5.1
 
 ### Community 96 - "catalogo.ts"
-Cohesion: 0.10
-Nodes (28): Bloque(), dynamicParams, Ejemplos(), generateMetadata(), PaginaRegla(), Props, metadata, PaginaReglas() (+20 more)
+Cohesion: 0.12
+Nodes (24): Bloque(), dynamicParams, Ejemplos(), generateMetadata(), PaginaRegla(), Props, metadata, PaginaReglas() (+16 more)
 
 ### Community 97 - "Catálogo de reglas contrastado con el Anexo 4.4"
 Cohesion: 0.13
@@ -378,11 +417,11 @@ Nodes (6): formatoMs(), metadata, PaginaAcerca(), Seccion(), BotonCopiar(), Codi
 
 ### Community 101 - "TiempoMaximoTest.java"
 Cohesion: 0.13
-Nodes (5): CorsTest, ConOrigenes, SinOrigenes, EsquemasNoDisponiblesTest, RegistroSinContenidoTest
+Nodes (6): CorsTest, ConOrigenes, SinOrigenes, EsquemasNoDisponiblesTest, RegistroSinContenidoTest, MotorLento
 
 ### Community 102 - "copiar-datos.mjs"
-Cohesion: 0.13
-Nodes (17): @playwright/test, axeSeCae(), revisar(), RUTAS, asentar(), cargarEjemplo(), editor(), hidratada() (+9 more)
+Cohesion: 0.15
+Nodes (15): @playwright/test, axeSeCae(), revisar(), RUTAS, asentar(), cargarEjemplo(), editor(), hidratada() (+7 more)
 
 ### Community 103 - "scripts"
 Cohesion: 0.22
@@ -395,10 +434,6 @@ Nodes (3): ControladorErrores, ControladorReglas, Conjunto
 ### Community 105 - "mvc"
 Cohesion: 0.29
 Nodes (8): enabled, filter, filter, formcontent, hiddenmethod, problemdetails, enabled, mvc
-
-### Community 107 - "colores.test.ts"
-Cohesion: 0.22
-Nodes (8): archivos, hexFueraDeTabla(), literales(), PERMITIDOS, PROHIBIDO, SRC, TABLA, WEB
 
 ### Community 112 - "Revisión de diseño, accesibilidad y responsive (paso 15)"
 Cohesion: 0.22
@@ -413,24 +448,24 @@ Cohesion: 0.40
 Nodes (5): ADR 0004: Firma ausente, tolerancia, canonicalización y origen de las reglas, Cambios respecto al blueprint, Consecuencias, Contexto, Decisión
 
 ## Knowledge Gaps
-- **38 isolated node(s):** `io.github.frandercc1234:comprobante-cr-bench`, `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS`, `ANEXO` (+33 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 578 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **50 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **38 isolated node(s):** `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS`, `json`, `texto` (+33 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 594 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **42 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Hallazgo` connect `Hallazgo` to `.reemplazarTexto`, `FirmaTest`, `org.w3c.dom.Document`, `FeCliTest.java`, `Recolector`, `ReglaDeClave`, `LectorSeguro.java`, `.limpiar`, `Verificacion`, `org.w3c.dom.Element`, `ReglaBase`, `.firmar`, `Regla`, `ValidadorTest`, `org.junit.jupiter.api.Test`, `ReglasDocumentoTest`, `TraductorMensajesXsdTest`, `org.junit.jupiter.params.ParameterizedTest`, `.verificar`, `ioexception`, `TipoComprobante`, `Hallazgo`, `ResumenDesgloseImpuesto`, `VerificadorFirma.java`, `TraductorMensajesXsd`, `.evaluar`, `.porDefecto`?**
-  _High betweenness centrality (0.094) - this node is a cross-community bridge._
-- **What connects `io.github.frandercc1234:comprobante-cr-bench`, `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO` to the rest of the system?**
+- **Why does `Hallazgo` connect `Hallazgo` to `.reemplazarTexto`, `FirmaTest`, `.porDefecto`, `org.w3c.dom.Document`, `FeCliTest.java`, `Recolector`, `ReglaDeClave`, `LectorSeguro.java`, `.limpiar`, `Verificacion`, `.evaluar`, `Regla`, `.evaluar`, `ValidadorTest`, `FirmaTest.java`, `org.junit.jupiter.api.Test`, `ReglasDocumentoTest`, `org.junit.jupiter.api.Test`, `ioexception`, `TipoComprobante`, `Override`, `Hallazgo`, `ResumenDesgloseImpuesto`, `VerificadorFirma.java`, `TraductorMensajesXsd`, `.detectar`, `standardcharsets`?**
+  _High betweenness centrality (0.100) - this node is a cross-community bridge._
+- **What connects `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS` to the rest of the system?**
   _38 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Workflow de CI` be split into smaller, more focused modules?**
-  _Cohesion score 0.06386554621848739 - nodes in this community are weakly interconnected._
-- **Why does `CoberturaReglasTest` connect `Regla` to `Catálogo de reglas`, `org.junit.jupiter.params.ParameterizedTest`, `ioexception`, `TipoComprobante`, `ADR 0004: Firma ausente, tolerancia, canonicalización y origen de las reglas`?**
-  _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Should `comprobante-cr Blueprint` be split into smaller, more focused modules?**
   _Cohesion score 0.09116809116809117 - nodes in this community are weakly interconnected._
-- **Why does `Catálogo de reglas` connect `Catálogo de reglas` to `comprobante-cr Blueprint`, `Regla`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
+- **Why does `CoberturaReglasTest` connect `Regla` to `ReglasDocumentoTest`, `Catálogo de reglas`, `ioexception`, `TipoComprobante`, `ADR 0004: Firma ausente, tolerancia, canonicalización y origen de las reglas`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08817204301075268 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10256410256410256 - nodes in this community are weakly interconnected._
+- **Why does `Catálogo de reglas` connect `Catálogo de reglas` to `comprobante-cr Blueprint`, `Regla`?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **Should `DESIGN.md — dirección visual` be split into smaller, more focused modules?**
+  _Cohesion score 0.13071895424836602 - nodes in this community are weakly interconnected._

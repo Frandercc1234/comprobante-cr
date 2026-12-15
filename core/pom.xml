@@ -66,6 +66,49 @@
                     <excludedGroups>${grupos.excluidos}</excludedGroups>
                 </configuration>
             </plugin>
+            <!-- Cobertura de líneas de core (CLAUDE.md, sección 13): informe en core/target/site/jacoco y
+                 la compilación falla si el bundle queda por debajo de 85 %. Surefire no define argLine, así
+                 que el agente se inyecta sin pisar nada. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>agente</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>informe</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>minimo</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.85</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Genera core/target/reglas.json (catálogo de reglas) en la fase package. La web lo copia a
                  web/src/data/reglas.json y la API lo sirve; lo produce ExportadorCatalogo, que falla si a una
                  regla le falta texto o referencia. Va por exec:java (sin proceso aparte) con el classpath
