@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { VISTAS, editor, expect, test, validadorListo } from "./ayudas";
+import { VISTAS, cargarEjemplo, editor, expect, test, validadorListo, validar } from "./ayudas";
 
 /**
  * Lo enfocado tiene contorno visible y no queda tapado del todo por la barra fija de movil (WCAG 2.4.7 y
@@ -148,3 +148,25 @@ for (const vista of VISTAS) {
     });
   });
 }
+
+// En una maquina lenta el Tab llega antes del siguiente cuadro. Si el desplazamiento del salto queda pendiente,
+// corre despues del Tab y vuelve a meter el elemento enfocado bajo la barra fija.
+test("tab justo despues de saltar a una linea no deja el foco tapado @a11y", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await cargarEjemplo(page, "Factura con error de clave");
+  await validar(page);
+  const ir = page.getByRole("button", { name: /Ir a la línea 3 en el editor/ });
+  await ir.focus();
+
+  // Se atrasan los cuadros de animacion para que la carrera sea siempre la misma.
+  await page.evaluate(() => {
+    const cuadro = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => window.setTimeout(() => cuadro(f), 500);
+  });
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(editor(page)).not.toBeFocused();
+  await page.waitForTimeout(1000);
+  await focoVisible(page);
+});

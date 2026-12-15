@@ -1,17 +1,17 @@
 # Graph Report - comprobante-cr  (2026-12-15)
 
 ## Corpus Check
-- 253 files · ~135,745 words
+- 253 files · ~135,962 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 62 file(s) not represented in the graph (top: .xml 50, (none) 7, .properties 3)
 
 ## Summary
-- 2810 nodes · 8885 edges · 130 communities (87 shown, 43 thin omitted)
+- 2810 nodes · 8887 edges · 130 communities (87 shown, 43 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 787 edges (avg confidence: 0.85)
 - Token cost: 142,747 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f92cd1bf`
+- Built from commit: `db8ad638`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -443,7 +443,7 @@ Cohesion: 0.11
 Nodes (6): CorsTest, ConOrigenes, SinOrigenes, EsquemasNoDisponiblesTest, RegistroSinContenidoTest, MotorLento
 
 ### Community 102 - "copiar-datos.mjs"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (15): @playwright/test, axeSeCae(), revisar(), RUTAS, asentar(), cargarEjemplo(), editor(), hidratada() (+7 more)
 
 ### Community 104 - "jakarta.servlet.http.HttpServletRequest"
@@ -527,7 +527,7 @@ Cohesion: 0.50
 Nodes (3): Dependencies, IBM Plex Sans and IBM Plex Mono, Third-party notices
 
 ## Knowledge Gaps
-- **38 isolated node(s):** `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS`, `FACTURA`, `NOTA_CREDITO` (+33 more)
+- **38 isolated node(s):** `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS`, `json`, `texto` (+33 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 644 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **43 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -535,16 +535,16 @@ Nodes (3): Dependencies, IBM Plex Sans and IBM Plex Mono, Third-party notices
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Hallazgo` connect `Hallazgo` to `.reemplazarTexto`, `FirmaTest`, `.validar`, `.detectar`, `FeCliTest.java`, `picocli.CommandLine.Command`, `Recolector`, `ReglaDeClave`, `LectorSeguro`, `.limpiar`, `Verificacion`, `.evaluar`, `Regla`, `ValidadorTest`, `org.junit.jupiter.api.Test`, `ReglasDocumentoTest`, `Validador`, `ContextoValidacion`, `ResumenDesgloseImpuesto`, `FirmadorXades.java`, `Ubicacion`, `ValorPositivo`, `.evaluar`, `ConfiguracionApi.java`, `.evaluar`, `org.w3c.dom.Document`, `ReglaBase`?**
-  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **What connects `io.github.frandercc1234:comprobante-cr-parent`, `MAX_LINEAS_TROZO`, `MAX_TROZOS` to the rest of the system?**
   _38 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08817204301075268 - nodes in this community are weakly interconnected._
-- **Why does `CoberturaReglasTest` connect `Regla` to `ConfiguracionApi.java`, `ReglasDocumentoTest`, `Catálogo de reglas`, `Validador`, `ADR 0004: Firma ausente, tolerancia, canonicalización y origen de las reglas`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `ContextoValidacion` connect `ContextoValidacion` to `ResumenDesgloseImpuesto`, `Regla`, `ConfiguracionApi.java`, `ValidadorTest`, `.validar`, `ReglasDocumentoTest`, `.evaluar`, `org.w3c.dom.Document`, `ReglaDeClave`, `Validador`, `ValorPositivo`, `ReglaBase`, `.evaluar`, `GeneradorComprobantesTest.java`, `Hallazgo`, `.evaluar`?**
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `FirmaTest` be split into smaller, more focused modules?**
   _Cohesion score 0.07928331466965285 - nodes in this community are weakly interconnected._
-- **Why does `Catálogo de reglas` connect `Catálogo de reglas` to `README.es.md`, `Regla`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `CoberturaReglasTest` connect `Regla` to `ConfiguracionApi.java`, `ReglasDocumentoTest`, `Catálogo de reglas`, `Validador`, `ADR 0004: Firma ausente, tolerancia, canonicalización y origen de las reglas`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `.validar` be split into smaller, more focused modules?**
   _Cohesion score 0.06773211567732115 - nodes in this community are weakly interconnected._

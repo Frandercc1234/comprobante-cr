@@ -248,6 +248,9 @@ export function EditorXml({ ref, etiqueta, textoGuia, hallazgos, lineaActiva, on
         selection: { anchor: from },
         effects: EditorView.scrollIntoView(from, { y: "center" }),
       });
+      // CodeMirror desplaza la pagina en el siguiente cuadro. Leer unas coordenadas lo aplica ya: si no, puede
+      // correr despues de un Tab y dejar el elemento enfocado bajo la barra fija de movil.
+      v.coordsAtPos(from);
       v.focus();
     },
     totalLineas: () => vista.current?.state.doc.lines ?? 0,
