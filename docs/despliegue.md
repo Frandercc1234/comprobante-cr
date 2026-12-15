@@ -13,7 +13,7 @@ Estado al 2026-12-15. Los valores son los de producción; no hay secretos en est
 - Variables: `CORS_ORIGINS=https://comprobante-cr.vercel.app,http://localhost:3000`, `LIMITE_POR_MINUTO=30`,
   `TAMANO_MAXIMO_BYTES=1048576`.
 - Memoria de la JVM: no se define en Render. La imagen trae `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=62
-  -XX:+UseSerialGC -Xlog:gc+init` (unos 317 MB de heap con los 512 MB del plan). Si se define en Render, reemplaza la de la imagen.
+  -XX:+UseSerialGC -Xlog:gc+init` (318 MB de heap con los 512 MB del plan, leído en el log de arranque de Render el 2026-12-15). Si se define en Render, reemplaza la de la imagen.
   La CI arranca la imagen sin opciones propias, con 300 MB, y comprueba que no se reinicie ni la mate el sistema.
 - Auto-deploy en cada commit a `main`, salvo que todos los archivos cambiados estén en las rutas ignoradas
   (Settings → Build Filters): `bench/**`, `cli/**`, `docs/**`, `web/**`, `.github/**`, `graphify-out/**` y `*.md`
