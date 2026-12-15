@@ -20,3 +20,9 @@ graphify-out/*
 
 # Skill sin licencia de redistribución: instalada en local, no en el repo (ver docs/skills.md)
 .claude/skills/next-best-practices/
+
+# Llaves y certificados: nunca al repositorio
+*.pem
+*.key
+*.jks
+*.keystore

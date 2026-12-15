@@ -36,9 +36,13 @@ WORKDIR /app
 # Archivos de root y solo lectura para el usuario de la aplicación.
 COPY --from=construccion /src/api/target/comprobante-cr-api.jar /app/app.jar
 COPY --from=construccion /xsd /app/xsd
+# Memoria: el heap es un porcentaje del límite del contenedor (MaxRAMPercentage), no un -Xmx fijo. Con los 512 MB de
+# Render free da unos 317 MB de heap; con los 300 MB de la CI, unos 186 MB. SerialGC: un solo hilo de GC y menos
+# memoria nativa. gc+init deja en el log de arranque el heap máximo
+# calculado ("Heap Max Capacity"), sin datos de usuarios. Esta es la configuración real: la CI prueba la imagen tal cual, sin pasarle opciones de JVM.
 ENV PORT=8080 \
     XSD_DIR=/app/xsd \
-    JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC"
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=62 -XX:+UseSerialGC -Xlog:gc+init"
 USER 10001:10001
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

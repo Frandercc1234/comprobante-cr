@@ -447,7 +447,7 @@ Resumen de `DESIGN.md`:
 | `CORS_ORIGINS` | api | `https://comprobante-cr.vercel.app,http://localhost:3000` | URL de Vercel tras el primer despliegue. |
 | `LIMITE_POR_MINUTO` | api | `30` | Valor elegido. |
 | `TAMANO_MAXIMO_BYTES` | api | `1048576` | Valor elegido. |
-| `JAVA_TOOL_OPTIONS` | api | `-Xmx320m -XX:+UseSerialGC` | Para los 512 MB de Render free. |
+| `JAVA_TOOL_OPTIONS` | api | `-XX:MaxRAMPercentage=62 -XX:+UseSerialGC` | Ya la define el Dockerfile (no hace falta ponerla en Render; si se pone, reemplaza la de la imagen). 62 % de los 512 MB de Render free da unos 317 MB de heap. |
 | `NEXT_PUBLIC_API_URL` | web | `https://comprobante-cr-api.onrender.com` | URL de Render tras el primer despliegue. |
 | `FE_P12_CLAVE` | cli (opcional, local) | — | La define el usuario en su máquina. Nunca en el repo. |
 | `MAVEN_CENTRAL_USERNAME` | GitHub secret | — | Token de usuario generado en central.sonatype.com. |
@@ -657,7 +657,7 @@ Cobertura mínima de líneas en `core`: 85 % con JaCoCo; la CI falla por debajo.
 ### API en Render
 1. En render.com: New → Web Service → conectar el repo `Frandercc1234/comprobante-cr`.
 2. Runtime Docker, Dockerfile path `api/Dockerfile`, Docker context `.` (raíz del repo), plan Free, región Oregon.
-3. Variables: `CORS_ORIGINS` (temporal `http://localhost:3000`), `LIMITE_POR_MINUTO=30`, `TAMANO_MAXIMO_BYTES=1048576`, `JAVA_TOOL_OPTIONS=-Xmx320m -XX:+UseSerialGC`.
+3. Variables: `CORS_ORIGINS` (temporal `http://localhost:3000`), `LIMITE_POR_MINUTO=30`, `TAMANO_MAXIMO_BYTES=1048576`. `JAVA_TOOL_OPTIONS` no se define en Render: la trae la imagen (`-XX:MaxRAMPercentage=62 -XX:+UseSerialGC`).
 4. Health check path: `/actuator/health`.
 5. Desplegar y probar `curl -fsS https://<servicio>.onrender.com/actuator/health`.
 

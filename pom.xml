@@ -96,12 +96,6 @@
                 <artifactId>comprobante-cr-core</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            <dependency>
-                <groupId>io.github.frandercc1234</groupId>
-                <artifactId>comprobante-cr-core</artifactId>
-                <version>${project.version}</version>
-                <type>test-jar</type>
-            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -157,6 +151,11 @@
                     <groupId>org.jacoco</groupId>
                     <artifactId>jacoco-maven-plugin</artifactId>
                     <version>0.8.16</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>build-helper-maven-plugin</artifactId>
+                    <version>3.6.1</version>
                 </plugin>
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>

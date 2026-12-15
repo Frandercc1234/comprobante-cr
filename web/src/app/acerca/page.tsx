@@ -87,7 +87,7 @@ export default function PaginaAcerca() {
       <Seccion id="privacidad" titulo="Privacidad">
         <p>
           El XML que se pega o se sube en el validador viaja solo a la API de este proyecto, que lo valida en memoria y
-          lo descarta. La API no guarda el XML en disco ni en una base de datos, y sus registros no incluyen el
+          lo descarta. Solo se envía al validar. La API no guarda el XML en disco ni en una base de datos, y sus registros no incluyen el
           contenido del comprobante: solo método, ruta, código de respuesta, duración y tamaño.
         </p>
         <p>
@@ -95,8 +95,26 @@ export default function PaginaAcerca() {
           no usa analítica ni scripts de terceros.
         </p>
         <p>
+          Al cargar el sitio, el navegador envía a la API una petición de calentamiento, sin contenido ni datos, para
+          despertar el servidor gratuito si estaba dormido. Esa petición no lleva el XML ni cookies.
+        </p>
+        <p>
           La firma nunca pasa por la web: la llave privada (.p12) solo se usa con la librería o la línea de comandos, en
           su propia máquina.
+        </p>
+      </Seccion>
+
+      <Seccion id="tipografias" titulo="Tipografías">
+        <p>
+          El sitio usa IBM Plex Sans e IBM Plex Mono, con licencia SIL Open Font License 1.1. Textos de la licencia:{" "}
+          <a href="/licencias/ibm-plex-sans-OFL-1.1.txt" className="text-acento underline underline-offset-4">
+            IBM Plex Sans
+          </a>{" "}
+          y{" "}
+          <a href="/licencias/ibm-plex-mono-OFL-1.1.txt" className="text-acento underline underline-offset-4">
+            IBM Plex Mono
+          </a>
+          .
         </p>
       </Seccion>
 

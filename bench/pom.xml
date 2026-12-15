@@ -14,16 +14,15 @@
     <name>comprobante-cr bench</name>
     <description>Benchmarks JMH de validación.</description>
 
+    <properties>
+        <!-- No se publica: fe.jar va al release de GitHub; api y bench no son librerías. -->
+        <maven.deploy.skip>true</maven.deploy.skip>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.github.frandercc1234</groupId>
             <artifactId>comprobante-cr-core</artifactId>
-        </dependency>
-        <!-- Generador de comprobantes sintéticos y firma de prueba (clases de prueba de core). -->
-        <dependency>
-            <groupId>io.github.frandercc1234</groupId>
-            <artifactId>comprobante-cr-core</artifactId>
-            <type>test-jar</type>
         </dependency>
         <!-- FirmaDePrueba crea el certificado ficticio con Bouncy Castle; en core solo es de pruebas. -->
         <dependency>
@@ -43,10 +42,37 @@
 
     <build>
         <plugins>
+            <!-- El generador de comprobantes y la firma de prueba viven en las pruebas de core. En vez de un
+                 test-jar (que core publicaría con su deploy) se compilan aquí los tres archivos que bench usa,
+                 y solo esos; dependen únicamente de core y de Bouncy Castle. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>fuentes-de-prueba-de-core</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.basedir}/../core/src/test/java</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
+                    <includes>
+                        <include>**/bench/*.java</include>
+                        <include>**/casos/GeneradorComprobantes.java</include>
+                        <include>**/casos/LineaCaso.java</include>
+                        <include>**/casos/FirmaDePrueba.java</include>
+                    </includes>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.openjdk.jmh</groupId>

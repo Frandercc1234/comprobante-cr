@@ -113,8 +113,13 @@ jobs:
           java -jar cli/target/fe.jar validar no-existe.xml || codigo=$?
           test "$codigo" -eq 2 || { echo "validar de un archivo inexistente debía salir con 2 y salió con $codigo"; exit 1; }
 
-  # Construye la imagen de producción. El Dockerfile descarga los XSD de www.hacienda.go.cr y verifica su SHA-256
-  # (ADR 0001): si el runner no llega a Hacienda, el build falla aquí y se ve el error completo.
+  # Construye la imagen de producción y la prueba tal cual sale del Dockerfile. El Dockerfile descarga los XSD de
+  # www.hacienda.go.cr y verifica su SHA-256 (ADR 0001): si el runner no llega a Hacienda, el build falla aquí.
+  #
+  # Memoria: la JVM la define el Dockerfile (JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=62 -XX:+UseSerialGC -Xlog:gc+init) y aquí no se
+  # pasa ninguna opción de JVM, para probar lo mismo que corre en Render. El límite del contenedor (300 MB) da un heap
+  # máximo de unos 186 MB; en Render free (512 MB) son unos 317 MB. Si se prueba con menos memoria que producción, lo
+  # que pase aquí también pasa allá.
   api-docker:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -132,7 +137,8 @@ jobs:
       - name: Construir la imagen
         run: docker build -t "$IMAGEN" -f api/Dockerfile .
 
-      # Límite de 300 MB, el criterio del paso 12 (Render free da 512 MB). El puerto solo se publica en el loopback del runner.
+      # Límite de 300 MB, el criterio del paso 12 (Render free da 512 MB), sin opciones de JVM propias. El puerto solo se
+      # publica en el loopback del runner.
       - name: Arrancar con 300 MB de memoria
         run: docker run -d --name "$CONTENEDOR" --memory=300m --memory-swap=300m -p 127.0.0.1:8080:8080 "$IMAGEN"
 
@@ -150,6 +156,31 @@ jobs:
           test "$estado" = 200 || { echo "POST /v1/validar devolvió $estado, se esperaba 200"; exit 1; }
           jq -e '.valido == false and ([.hallazgos[].reglaId] | index("CLAVE-FECHA"))' respuesta.json > /dev/null \
             || { echo "La respuesta no trae valido=false con CLAVE-FECHA"; exit 1; }
+
+      # Un XML cercano al máximo de 1 MiB, armado con las líneas de la factura válida repetidas (900 líneas, ~750 KB).
+      # Los totales ya no cuadran: lo que se prueba es que la API lo procesa sin quedarse sin memoria con el límite de
+      # 300 MB, no el resultado de la validación. Después, health sigue UP y el proceso no se reinició.
+      - name: XML grande con 300 MB de memoria
+        run: |
+          base=core/src/test/resources/casos/validos/factura.xml
+          {
+            sed -n '1,36p' "$base"
+            for _ in $(seq 1 300); do sed -n '37,100p' "$base"; done
+            sed -n '101,$p' "$base"
+          } > grande.xml
+          bytes=$(wc -c < grande.xml)
+          echo "XML grande: $bytes bytes"
+          test "$bytes" -gt 500000 && test "$bytes" -lt 1048576
+
+          estado=$(curl -sS --max-time 60 -o respuesta-grande.json -w '%{http_code}' -X POST -H 'Content-Type: application/xml' \
+            --data-binary @grande.xml http://127.0.0.1:8080/v1/validar)
+          test "$estado" = 200 || { echo "POST /v1/validar con el XML grande devolvió $estado, se esperaba 200"; exit 1; }
+          jq -e '.tipo != null and ([.hallazgos[].reglaId] | any(startswith("RESUMEN-")))' respuesta-grande.json > /dev/null || { echo "La respuesta no muestra que se hayan corrido las reglas de cálculo"; exit 1; }
+
+          curl -fsS --max-time 5 http://127.0.0.1:8080/actuator/health | grep -q '"status":"UP"' \
+            || { echo "health no está UP después del XML grande"; exit 1; }
+          reinicios=$(docker inspect -f '{{.RestartCount}} {{.State.OOMKilled}}' "$CONTENEDOR")
+          test "$reinicios" = "0 false" || { echo "El contenedor se reinició o lo mató el OOM killer: $reinicios"; exit 1; }
 
       - name: Estado del contenedor si algo falló
         if: failure()

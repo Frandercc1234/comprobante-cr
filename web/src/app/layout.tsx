@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
 import reglas from "@/data/reglas.json";
+import { Calentamiento } from "@/components/Calentamiento";
 import { NavPrincipal } from "@/components/NavPrincipal";
 import "./globals.css";
 
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-CR" className={`${sans.variable} ${mono.variable}`}>
       <body className="flex min-h-dvh flex-col text-base">
+        <Calentamiento />
         <a
           href="#contenido"
           className="absolute left-2 top-2 z-50 -translate-y-16 rounded-sm bg-tinta px-4 py-2 text-sm font-medium text-hoja focus:translate-y-0"

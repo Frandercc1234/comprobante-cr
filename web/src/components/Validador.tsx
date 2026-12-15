@@ -233,6 +233,10 @@ export function Validador() {
         <p className="mt-2 max-w-[64ch] text-sm text-gris">
           Revise el XML antes de enviarlo a Hacienda. Cada error indica qué está mal, dónde y cómo corregirlo.
         </p>
+        <p className="mt-4 max-w-[64ch] border-l-2 border-acento pl-4 text-sm text-gris">
+          El servidor gratuito se duerme si no se usa. Esta página lo despierta al cargar, pero la primera validación
+          tras un rato sin uso puede tardar hasta un minuto y medio.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)_360px]">

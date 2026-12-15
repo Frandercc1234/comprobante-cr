@@ -58,7 +58,7 @@ La máquina estaba en uso normal (portátil, sin aislar procesos de fondo). Con 
 - Se valida con `Validador.porDefecto()`, es decir, con firma exigida, igual que las pruebas del proyecto.
 - Por tamaño: 2 forks, 5 iteraciones de calentamiento de 2 s y 10 de medición de 3 s, en modos `SampleTime` y `AverageTime`, salida en milisegundos.
 - Los XSD se leen de `~/.comprobante-cr/xsd/`, donde el cargador los descarga y verifica su SHA-256 la primera vez. La descarga no entra en lo medido.
-- El módulo `bench` usa las clases de prueba de `core` (`test-jar`) para generar y firmar los comprobantes.
+- El módulo `bench` compila tres clases de prueba de `core` (el generador y la firma de prueba) para generar y firmar los comprobantes.
 
 ## Cómo repetir
 

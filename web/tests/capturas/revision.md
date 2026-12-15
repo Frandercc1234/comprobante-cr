@@ -83,6 +83,10 @@ Accesibilidad:
 Otros:
 
 - Aviso de espera: «un minuto y medio». Se aparta de `CLAUDE.md` §9 a propósito (aprobado).
+- Aviso al entrar en el validador (nota con filete de acento bajo la descripción): dice que el servidor gratuito se
+  duerme, que la página lo despierta al cargar y que la primera validación puede tardar hasta un minuto y medio. Las
+  capturas del validador y de `/acerca` se regeneraron. `/acerca` suma la sección «Tipografías» (enlaces subrayados a
+  las licencias OFL) y menciona la petición de calentamiento.
 - Tope de espera del cliente: de 70 s a **150 s**. El anterior era menor que los 80 s del arranque en frío medido.
 
 ## Lo que no se cumple del todo o queda a criterio del autor
