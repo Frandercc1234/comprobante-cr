@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ErrorValidacion, validarXml } from "@/lib/api";
 import { MS_AVISO_DESPERTANDO, TOPE_BYTES } from "@/lib/config";
 import { EJEMPLOS } from "@/lib/ejemplos";
@@ -9,6 +9,7 @@ import { EditorXml, type ManejadorEditor } from "./EditorXml";
 import { ListaHallazgos } from "./ListaHallazgos";
 import { ResumenResultado } from "./ResumenResultado";
 import { SelectorEjemplos } from "./SelectorEjemplos";
+import { useEsEscritorio } from "./useEsEscritorio";
 
 const SIN_HALLAZGOS: Hallazgo[] = [];
 const TEXTO_GUIA = "Pegue aquí el XML del comprobante, arrastre un archivo o use «Subir archivo».";
@@ -21,6 +22,17 @@ export function Validador() {
   const cargandoRef = useRef(false);
   const cargaEjemplo = useRef<AbortController | null>(null);
 
+  const escritorio = useEsEscritorio();
+  const acciones = useRef<HTMLDivElement>(null);
+  // Boton de la columna de acciones que tiene el foco (su indice). Al cruzar el corte la columna se monta en
+  // otro lugar del DOM y el boton enfocado desaparece: sin esto el foco caeria en <body>.
+  const focoAcciones = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const i = focoAcciones.current;
+    const activo = document.activeElement;
+    if (i === null || (activo && activo !== document.body)) return;
+    acciones.current?.querySelectorAll("button")[i]?.focus();
+  }, [escritorio]);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   // El XML cambio despues de validar. Es un booleano y no el texto: el documento cambia con cada tecla
   // y guardarlo en el estado re-renderizaba toda la lista de hallazgos.
@@ -150,64 +162,83 @@ export function Validador() {
     return minima === null || linea < minima ? linea : minima;
   }, null);
 
+  // Ejemplos y botones. En el DOM van antes del documento en escritorio (columna izquierda) y despues de las
+  // anotaciones en movil, para que el orden de Tab sea el mismo que se ve. El documento y las anotaciones no
+  // cambian de posicion en el arbol, asi que el editor no se desmonta al cruzar el corte.
+  const columnaAcciones = (
+    <div
+      ref={acciones}
+      className="order-3 flex flex-col gap-6 lg:order-none lg:sticky lg:top-6 lg:self-start"
+      onFocus={(e) => {
+        const botones: Element[] = Array.from(e.currentTarget.querySelectorAll("button"));
+        const i = botones.indexOf(e.target);
+        focoAcciones.current = i < 0 ? null : i;
+      }}
+      // Un nodo ya quitado del DOM no llega a React: este blur es el de un foco que se fue a otra parte.
+      onBlur={() => {
+        focoAcciones.current = null;
+      }}
+    >
+      <SelectorEjemplos
+        ejemplos={EJEMPLOS}
+        seleccionado={ejemploId}
+        deshabilitado={cargando}
+        onElegir={elegirEjemplo}
+      />
+      <div className="barra-fija fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-linea bg-papel px-4 py-2 lg:static lg:z-auto lg:flex-col lg:border-0 lg:bg-transparent lg:p-0">
+        <button
+          type="button"
+          onClick={validar}
+          // aria-disabled y no disabled: un boton deshabilitado pierde el foco del teclado al validar.
+          aria-disabled={cargando}
+          aria-busy={cargando}
+          className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:border-tinta hover:bg-tinta aria-disabled:cursor-wait aria-disabled:border-gris aria-disabled:bg-gris"
+        >
+          {cargando && <span className="indicador" aria-hidden="true" />}
+          {cargando ? "Validando…" : "Validar"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (!cargandoRef.current) entradaArchivo.current?.click();
+          }}
+          aria-disabled={cargando}
+          className="boton inline-flex min-h-10 items-center justify-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta aria-disabled:text-gris"
+        >
+          Subir archivo
+        </button>
+        <input
+          ref={entradaArchivo}
+          type="file"
+          accept=".xml,text/xml,application/xml"
+          className="hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          data-testid="entrada-archivo"
+          onChange={(e) => {
+            const archivo = e.target.files?.[0];
+            e.target.value = "";
+            if (archivo) void recibirArchivo(archivo);
+          }}
+        />
+        <p className="hidden text-xs text-gris lg:block">Ctrl+Enter valida desde el editor.</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-6 lg:px-6 lg:pb-6">
       <div className="mb-6">
         <h1 className="text-xl font-semibold">Validador de comprobantes electrónicos 4.4</h1>
-        <p className="mt-1 max-w-[64ch] text-sm text-gris">
+        <p className="mt-2 max-w-[64ch] text-sm text-gris">
           Revise el XML antes de enviarlo a Hacienda. Cada error indica qué está mal, dónde y cómo corregirlo.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[208px_minmax(0,1fr)_360px]">
-        <div className="order-3 flex flex-col gap-6 lg:order-none lg:sticky lg:top-6 lg:self-start">
-          <SelectorEjemplos
-            ejemplos={EJEMPLOS}
-            seleccionado={ejemploId}
-            deshabilitado={cargando}
-            onElegir={elegirEjemplo}
-          />
-          <div className="barra-fija fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-linea bg-papel px-4 py-3 lg:static lg:z-auto lg:flex-col lg:border-0 lg:bg-transparent lg:p-0">
-            <button
-              type="button"
-              onClick={validar}
-              // aria-disabled y no disabled: un boton deshabilitado pierde el foco del teclado al validar.
-              aria-disabled={cargando}
-              aria-busy={cargando}
-              className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:bg-acento-oscuro aria-disabled:cursor-wait aria-disabled:opacity-70"
-            >
-              {cargando && <span className="indicador" aria-hidden="true" />}
-              {cargando ? "Validando…" : "Validar"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (!cargandoRef.current) entradaArchivo.current?.click();
-              }}
-              aria-disabled={cargando}
-              className="boton inline-flex min-h-10 items-center justify-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta aria-disabled:opacity-60"
-            >
-              Subir archivo
-            </button>
-            <input
-              ref={entradaArchivo}
-              type="file"
-              accept=".xml,text/xml,application/xml"
-              className="hidden"
-              tabIndex={-1}
-              aria-hidden="true"
-              data-testid="entrada-archivo"
-              onChange={(e) => {
-                const archivo = e.target.files?.[0];
-                e.target.value = "";
-                if (archivo) void recibirArchivo(archivo);
-              }}
-            />
-            <p className="hidden text-xs text-gris lg:block">Ctrl+Enter valida desde el editor.</p>
-          </div>
-        </div>
+        {escritorio && columnaAcciones}
 
-        <section data-hoja aria-label="Documento" className="order-1 min-w-0 self-start border border-linea lg:order-none bg-hoja shadow-[0_1px_2px_rgba(28,27,25,0.06)]">
+        <section data-hoja aria-label="Documento" className="order-1 min-w-0 self-start border border-linea lg:order-none bg-hoja shadow-[0_1px_2px_var(--color-linea)]">
           <ResumenResultado
             resultado={resultado}
             obsoleto={obsoleto}
@@ -219,7 +250,7 @@ export function Validador() {
             onIr={irALinea}
           />
           {avisoEntrada && (
-            <p role="alert" className="mx-4 mb-3 border-l-2 border-corrector pl-3 text-sm text-corrector">
+            <p role="alert" className="mx-4 mb-2 border-l-2 border-corrector pl-4 text-sm text-corrector">
               {avisoEntrada}
             </p>
           )}
@@ -252,16 +283,18 @@ export function Validador() {
               />
             )}
             {resultado && hallazgos.length === 0 && (
-              <p className="py-3 text-sm text-gris">Ningún hallazgo. El comprobante cumple las reglas del conjunto.</p>
+              <p className="py-4 text-sm text-gris">Ningún hallazgo. El comprobante cumple las reglas del conjunto.</p>
             )}
             {!resultado && (
-              <p className="py-3 text-sm text-gris">
+              <p className="py-4 text-sm text-gris">
                 Pegue el XML en el documento o elija un ejemplo y pulse Validar. Los hallazgos aparecen aquí, con el
                 número de su línea.
               </p>
             )}
           </div>
         </section>
+
+        {!escritorio && columnaAcciones}
       </div>
     </div>
   );

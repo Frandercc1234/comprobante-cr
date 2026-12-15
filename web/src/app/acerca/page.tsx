@@ -48,10 +48,10 @@ java -jar fe.jar reglas`;
 function Seccion({ id, titulo, children }: { id: string; titulo: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="border-t border-linea py-6">
-      <h2 id={id} className="mb-3 text-base font-semibold">
+      <h2 id={id} className="mb-4 text-base font-semibold">
         {titulo}
       </h2>
-      <div className="flex max-w-[72ch] flex-col gap-3 text-sm">{children}</div>
+      <div className="flex max-w-[72ch] flex-col gap-4 text-sm">{children}</div>
     </section>
   );
 }
@@ -61,7 +61,7 @@ export default function PaginaAcerca() {
   return (
     <main className="mx-auto max-w-[960px] px-4 pb-12 pt-6 lg:px-6">
       <h1 className="text-xl font-semibold">Acerca de comprobante-cr</h1>
-      <p className="mt-1 mb-6 max-w-[64ch] text-sm text-gris">
+      <p className="mt-2 mb-6 max-w-[64ch] text-sm text-gris">
         Validador y firmador open source de comprobantes electrónicos 4.4 de Costa Rica: librería Java, línea de
         comandos, API y este sitio.
       </p>
@@ -95,7 +95,7 @@ export default function PaginaAcerca() {
       </Seccion>
 
       <Seccion id="limitaciones" titulo="Limitaciones">
-        <p className="border-l-2 border-advertencia pl-3">
+        <p className="border-l-2 border-advertencia pl-4">
           La firma XAdES-EPES se verificó solo con las pruebas del proyecto y no se ha probado contra la plataforma de
           Hacienda. Tampoco se valida la cadena del certificado contra la autoridad certificadora del BCCR.
         </p>
@@ -129,15 +129,15 @@ export default function PaginaAcerca() {
         </p>
         <ul className="m-0 list-none border-t border-linea p-0">
           {fuentes.documentos.map((d) => (
-            <li key={d.url} className="border-b border-linea py-3">
+            <li key={d.url} className="border-b border-linea py-4">
               <p className="font-medium">{d.nombre}</p>
-              <p className="mt-1">
+              <p className="mt-2">
                 <a href={d.url} rel="noreferrer" className="mono text-xs text-acento underline-offset-4 [overflow-wrap:anywhere] hover:underline">
                   {d.url}
                 </a>
               </p>
-              {d.fecha && <p className="mt-1 text-xs text-gris">Documento: {d.fecha}</p>}
-              <p className="mono mt-1 text-xs text-gris [overflow-wrap:anywhere]">SHA-256 {d.sha256}</p>
+              {d.fecha && <p className="mt-2 text-xs text-gris">Documento: {d.fecha}</p>}
+              <p className="mono mt-2 text-xs text-gris [overflow-wrap:anywhere]">SHA-256 {d.sha256}</p>
             </li>
           ))}
         </ul>

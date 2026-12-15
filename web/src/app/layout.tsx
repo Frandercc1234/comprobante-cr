@@ -39,12 +39,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex min-h-dvh flex-col text-base">
         <a
           href="#contenido"
-          className="absolute left-2 top-2 z-50 -translate-y-16 rounded-sm bg-tinta px-3 py-2 text-sm font-medium text-hoja focus:translate-y-0"
+          className="absolute left-2 top-2 z-50 -translate-y-16 rounded-sm bg-tinta px-4 py-2 text-sm font-medium text-hoja focus:translate-y-0"
         >
           Saltar al contenido
         </a>
         <header className="border-b border-linea bg-papel">
-          <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-4 px-4 lg:px-6">
+          <div className="mx-auto flex h-12 max-w-[1440px] items-center gap-2 px-4 sm:gap-4 lg:px-6">
             <Link href="/" className="mono text-sm font-medium text-tinta no-underline">
               comprobante-cr
             </Link>

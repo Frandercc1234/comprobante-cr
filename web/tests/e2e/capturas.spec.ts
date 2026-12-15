@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { test, type Page } from "@playwright/test";
-import { VISTAS, asentar, cargarEjemplo, editor, validar } from "./ayudas";
+import type { Page } from "@playwright/test";
+import { VISTAS, asentar, cargarEjemplo, editor, test, validar } from "./ayudas";
 
 // Genera las capturas de web/tests/capturas/ (DESIGN.md §10). Solo corre con `npm run capturas`:
 // la corrida normal de pruebas no reescribe archivos del repositorio. Usa los ejemplos sinteticos.

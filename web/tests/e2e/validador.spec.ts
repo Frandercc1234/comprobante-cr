@@ -1,10 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { cargarEjemplo, expect, test } from "./ayudas";
 
 // Las violaciones de CSP se informan como errores de consola; se recogen en todas las pruebas.
 test.beforeEach(async ({ page }) => {
   const violaciones: string[] = [];
   page.on("console", (m) => {
-    if (m.type() === "error" && /content security policy|refused to/i.test(m.text())) violaciones.push(m.text());
+    if (m.type() === "error" && /content[- ]security[- ]policy|refused to/i.test(m.text())) violaciones.push(m.text());
   });
   page.on("pageerror", (e) => violaciones.push(`pageerror: ${e.message}`));
   (page as Page & { violaciones: string[] }).violaciones = violaciones;
@@ -13,11 +14,6 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => {
   expect((page as Page & { violaciones: string[] }).violaciones).toEqual([]);
 });
-
-async function cargarEjemplo(page: Page, titulo: string) {
-  await page.getByRole("button", { name: titulo }).click();
-  await expect(page.getByRole("textbox", { name: "XML del comprobante" })).toContainText(/Electronic/);
-}
 
 test("la pagina principal es la herramienta, con pie y estado vacio", async ({ page }) => {
   await page.goto("/");

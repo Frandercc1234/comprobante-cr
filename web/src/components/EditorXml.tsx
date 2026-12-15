@@ -105,7 +105,7 @@ const tema = EditorView.theme({
   ".cm-scroller": { fontFamily: "var(--font-mono)", lineHeight: "20px", overflow: "auto" },
   ".cm-content": { padding: "8px 0", caretColor: "var(--color-tinta)" },
   ".cm-line": {
-    padding: "0 12px 0 8px",
+    padding: "0 8px",
     borderLeft: "2px solid transparent",
     transition: "background-color 150ms cubic-bezier(0.23, 1, 0.32, 1)",
   },
@@ -115,17 +115,21 @@ const tema = EditorView.theme({
     border: "none",
     borderRight: "1px solid var(--color-linea)",
   },
-  ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 12px", minWidth: "40px", fontVariantNumeric: "tabular-nums" },
+  ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px", minWidth: "40px", fontVariantNumeric: "tabular-nums" },
   // La barra a la izquierda marca la linea; la raya fina de abajo la lleva hasta su anotacion en el margen.
   ".cm-linea-error": {
     borderLeftColor: "var(--color-corrector)",
-    boxShadow: "inset 0 -1px 0 color-mix(in srgb, var(--color-corrector) 40%, transparent)",
+    boxShadow: "inset 0 -1px 0 var(--color-corrector)",
   },
   ".cm-linea-adv": {
     borderLeftColor: "var(--color-advertencia)",
-    boxShadow: "inset 0 -1px 0 color-mix(in srgb, var(--color-advertencia) 40%, transparent)",
+    boxShadow: "inset 0 -1px 0 var(--color-advertencia)",
   },
-  ".cm-linea-activa": { backgroundColor: "var(--color-resaltado)" },
+  ".cm-gris": { color: "var(--color-gris)" },
+  ".cm-comentario": { fontStyle: "italic" },
+  // Sobre el fondo de la linea activa el gris no llega a AA (4,15:1): ahi esos fragmentos pasan a tinta.
+  ".cm-linea-activa": { backgroundColor: "var(--color-linea)" },
+  ".cm-linea-activa .cm-gris": { color: "var(--color-tinta)" },
   ".cm-subrayado-error": {
     textDecoration: "underline wavy var(--color-corrector)",
     textUnderlineOffset: "3px",
@@ -135,19 +139,16 @@ const tema = EditorView.theme({
     textUnderlineOffset: "3px",
   },
   ".cm-placeholder": { color: "var(--color-gris)" },
-  ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
-    backgroundColor: "var(--color-seleccion)",
-  },
 });
 
 const resaltado = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: tags.angleBracket, color: "var(--color-gris)" },
+    { tag: tags.angleBracket, class: "cm-gris" },
     { tag: tags.tagName, color: "var(--color-acento)" },
     { tag: tags.attributeName, color: "var(--color-tinta)" },
-    { tag: tags.attributeValue, color: "var(--color-gris)" },
-    { tag: tags.comment, color: "var(--color-gris)", fontStyle: "italic" },
-    { tag: tags.processingInstruction, color: "var(--color-gris)" },
+    { tag: tags.attributeValue, class: "cm-gris" },
+    { tag: tags.comment, class: "cm-gris cm-comentario" },
+    { tag: tags.processingInstruction, class: "cm-gris" },
   ]),
 );
 

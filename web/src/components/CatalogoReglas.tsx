@@ -5,7 +5,7 @@ import { FILTROS_VACIOS, NOMBRES_TIPO, filtrarReglas, type Filtros, type Regla }
 import { TarjetaRegla } from "./TarjetaRegla";
 
 const campo =
-  "min-h-10 w-full rounded-sm border border-gris bg-hoja px-3 text-sm text-tinta hover:border-tinta";
+  "min-h-10 w-full rounded-sm border border-gris bg-hoja px-4 text-sm text-tinta hover:border-tinta";
 
 export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VACIOS);
@@ -25,11 +25,11 @@ export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
       <form
         role="search"
         aria-label="Filtrar reglas"
-        className="grid gap-3 border-y border-linea py-4 sm:grid-cols-[minmax(0,1fr)_200px_180px]"
+        className="grid gap-4 border-y border-linea py-4 sm:grid-cols-[minmax(0,1fr)_200px_184px]"
         onSubmit={(e) => e.preventDefault()}
       >
         <div>
-          <label htmlFor={ids.texto} className="etiqueta mb-1 block">
+          <label htmlFor={ids.texto} className="etiqueta mb-2 block">
             Buscar por id o título
           </label>
           <input
@@ -44,7 +44,7 @@ export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
           />
         </div>
         <div>
-          <label htmlFor={ids.tipo} className="etiqueta mb-1 block">
+          <label htmlFor={ids.tipo} className="etiqueta mb-2 block">
             Tipo de comprobante
           </label>
           <select
@@ -62,7 +62,7 @@ export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
           </select>
         </div>
         <div>
-          <label htmlFor={ids.severidad} className="etiqueta mb-1 block">
+          <label htmlFor={ids.severidad} className="etiqueta mb-2 block">
             Severidad
           </label>
           <select
@@ -97,7 +97,7 @@ export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
             <button
               type="button"
               onClick={limpiar}
-              className="boton mt-3 inline-flex min-h-10 items-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta"
+              className="boton mt-4 inline-flex min-h-10 items-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta"
             >
               Limpiar filtros
             </button>

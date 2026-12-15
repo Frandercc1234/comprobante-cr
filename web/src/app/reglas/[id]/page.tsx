@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 function Bloque({ titulo, lineas, error }: { titulo: string; lineas: LineaFragmento[]; error: boolean }) {
   return (
     <figure className="m-0 min-w-0">
-      <figcaption className={`etiqueta mb-1 ${error ? "!text-corrector" : "!text-ok"}`}>{titulo}</figcaption>
+      <figcaption className={`etiqueta mb-2 ${error ? "!text-corrector" : "!text-ok"}`}>{titulo}</figcaption>
       <pre
         tabIndex={0}
         aria-label={`${titulo}: fragmento XML`}
@@ -30,8 +30,8 @@ function Bloque({ titulo, lineas, error }: { titulo: string; lineas: LineaFragme
         {lineas.map((l, i) => (
           <span
             key={i}
-            className={`block border-l-2 px-3 ${
-              l.cambio ? (error ? "border-corrector bg-corrector-fondo" : "border-ok bg-ok-fondo") : "border-transparent text-gris"
+            className={`block border-l-2 px-2 ${
+              l.cambio ? (error ? "border-corrector bg-papel" : "border-ok bg-papel") : "border-transparent text-gris"
             }`}
           >
             {l.texto || " "}
@@ -59,7 +59,7 @@ function Ejemplos({ fragmentos }: { fragmentos: Fragmento[] }) {
 }
 
 const campo = "border-b border-linea py-4 sm:grid sm:grid-cols-[176px_minmax(0,1fr)] sm:gap-6";
-const nombreCampo = "etiqueta mb-1 sm:mb-0 sm:pt-0.5";
+const nombreCampo = "etiqueta mb-2 sm:mb-0";
 
 export default async function PaginaRegla({ params }: Props) {
   const regla = buscarRegla((await params).id);
@@ -77,8 +77,8 @@ export default async function PaginaRegla({ params }: Props) {
         <span className="text-gris"> / </span>
         <span className="mono text-xs text-gris">{String(numeroDe(regla.id)).padStart(2, "0")}</span>
       </p>
-      <h1 className="mono mt-3 text-xl font-medium [overflow-wrap:anywhere]">{regla.id}</h1>
-      <p className="mt-1 text-base font-medium">
+      <h1 className="mono mt-4 text-xl font-medium [overflow-wrap:anywhere]">{regla.id}</h1>
+      <p className="mt-2 text-base font-medium">
         <Terminos texto={regla.titulo} />
       </p>
 
@@ -118,7 +118,7 @@ export default async function PaginaRegla({ params }: Props) {
         <div className={campo}>
           <dt className={nombreCampo}>Aplica a</dt>
           <dd className="m-0 text-sm">
-            <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+            <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-2 p-0">
               {regla.aplicaA.map((t) => (
                 <li key={t}>
                   <span className="mono text-xs text-gris">{t}</span> {NOMBRES_TIPO[t] ?? t}
@@ -136,7 +136,7 @@ export default async function PaginaRegla({ params }: Props) {
       </dl>
 
       <section aria-labelledby="titulo-ejemplo" className="mt-8">
-        <h2 id="titulo-ejemplo" className="etiqueta mb-3">
+        <h2 id="titulo-ejemplo" className="etiqueta mb-4">
           Ejemplo
         </h2>
         {ejemplo?.fragmentos && ejemplo.fragmentos.length > 0 ? (
@@ -151,13 +151,13 @@ export default async function PaginaRegla({ params }: Props) {
             <Ejemplos fragmentos={ejemplo.fragmentos} />
           </>
         ) : esFirma ? (
-          <p className="max-w-[68ch] border-l-2 border-linea pl-3 text-sm">
+          <p className="max-w-[68ch] border-l-2 border-linea pl-4 text-sm">
             Esta regla revisa la firma digital, no un campo del comprobante, así que un fragmento corto no la muestra.
             Lo que se verifica está en «Qué revisa». Para revisar la firma de un comprobante propio, use{" "}
             <span className="mono text-xs">fe verificar</span> en su máquina.
           </p>
         ) : (
-          <p className="max-w-[68ch] border-l-2 border-linea pl-3 text-sm">
+          <p className="max-w-[68ch] border-l-2 border-linea pl-4 text-sm">
             Sin ejemplo. {ejemplo?.motivo ?? "Esta regla no tiene un caso de prueba que se pueda mostrar."} El caso de
             prueba ajusta varias partes del comprobante para que solo esta regla falle, y recortarlo daría un fragmento
             engañoso.

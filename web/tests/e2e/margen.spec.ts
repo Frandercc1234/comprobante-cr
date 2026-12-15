@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { cargarEjemplo, asentar, validar } from "./ayudas";
+import type { Page } from "@playwright/test";
+import { asentar, cargarEjemplo, expect, test, validar } from "./ayudas";
 
 /** Distancia vertical entre el punto de la anotacion donde llega el trazo y el borde inferior de su linea. */
 async function desvio(page: Page, etiquetaLinea: number, indice = 0) {

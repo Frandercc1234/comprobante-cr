@@ -1,5 +1,6 @@
 import { useLayoutEffect, type RefObject } from "react";
 import { EVENTO_GEOMETRIA } from "./EditorXml";
+import { ESCRITORIO } from "./useEsEscritorio";
 
 /** Mas hallazgos que esto se listan seguidos, sin alinear: medir miles de filas costaria demasiado. */
 export const MAX_ALINEADOS = 100;
@@ -8,7 +9,6 @@ export const MAX_ALINEADOS = 100;
 const ANCLA = 24;
 /** Ancho del trazo: la separacion entre la hoja y el margen (gap-6). */
 const ANCHO = 24;
-const ESCRITORIO = "(min-width: 1024px)";
 
 /**
  * Coloca cada anotacion a la altura de su linea (o debajo de la anterior si no cabe) y dibuja el trazo que

@@ -30,7 +30,7 @@ export function BotonCopiar({ texto, etiqueta }: { texto: string; etiqueta: stri
         type="button"
         onClick={copiar}
         aria-label={`Copiar ${etiqueta}`}
-        className="boton min-h-8 rounded-sm border border-linea bg-hoja px-3 text-xs font-medium hover:border-tinta"
+        className="boton min-h-8 rounded-sm border border-linea bg-hoja px-4 text-xs font-medium hover:border-tinta"
       >
         Copiar
       </button>

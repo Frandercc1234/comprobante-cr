@@ -1,9 +1,10 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { cargarEjemplo, expect, hidratada, test } from "./ayudas";
 
 test.beforeEach(async ({ page }) => {
   const violaciones: string[] = [];
   page.on("console", (m) => {
-    if (m.type() === "error" && /content security policy|refused to/i.test(m.text())) violaciones.push(m.text());
+    if (m.type() === "error" && /content[- ]security[- ]policy|refused to/i.test(m.text())) violaciones.push(m.text());
   });
   page.on("pageerror", (e) => violaciones.push(`pageerror: ${e.message}`));
   (page as Page & { violaciones: string[] }).violaciones = violaciones;
@@ -30,6 +31,7 @@ test("el catalogo lista las 42 reglas y marca la seccion actual", async ({ page 
 
 test('buscar "clave" muestra las reglas CLAVE-* y solo ellas, sin importar tildes ni mayusculas', async ({ page }) => {
   await page.goto("/reglas");
+  await hidratada(page, "input[type=search]");
   await page.getByLabel("Buscar por id o título").fill("clave");
   const ids = await page.getByRole("list", { name: "Reglas" }).getByRole("link").allTextContents();
   expect(ids.length).toBe(6);
@@ -40,6 +42,7 @@ test('buscar "clave" muestra las reglas CLAVE-* y solo ellas, sin importar tilde
 
 test("filtros por tipo y severidad, estado vacio y limpiar, con teclado", async ({ page }) => {
   await page.goto("/reglas");
+  await hidratada(page, "input[type=search]");
   const buscador = page.getByLabel("Buscar por id o título");
   await buscador.focus();
   await page.keyboard.type("clave");
@@ -105,17 +108,29 @@ test("un id inexistente da 404 con enlace al catalogo", async ({ page }) => {
 
 test("desde un hallazgo del validador se llega a su regla", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Factura con error de clave" }).click();
-  await expect(page.getByRole("textbox", { name: "XML del comprobante" })).toContainText(/Electronic/);
+  await cargarEjemplo(page, "Factura con error de clave");
   await page.getByRole("button", { name: "Validar", exact: true }).click();
   await page.getByRole("list", { name: "Hallazgos" }).getByRole("link", { name: "CLAVE-FECHA" }).click();
   await expect(page).toHaveURL(/\/reglas\/CLAVE-FECHA$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("CLAVE-FECHA");
 });
 
-test("acerca: limitaciones, fuentes, metricas sin tiempos inventados y boton copiar", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("acerca: limitaciones, fuentes, metricas sin tiempos inventados y boton copiar", async ({ page, context, browserName }) => {
+  // Solo Chromium deja conceder el permiso y leer el portapapeles. En Firefox y WebKit se anota lo que la
+  // pagina escribe, sin dejar de llamar a la API real: si fallara, apareceria «No se pudo copiar».
+  const chromium = browserName === "chromium";
+  if (chromium) await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  else {
+    await page.addInitScript(() => {
+      const escribir = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = async (texto) => {
+        await escribir(texto);
+        (window as unknown as { copiado?: string }).copiado = texto;
+      };
+    });
+  }
   await page.goto("/acerca");
+  await hidratada(page, "button[aria-label^='Copiar']");
   await expect(page.getByText("no se ha probado contra la plataforma de Hacienda")).toBeVisible();
   await expect(page.getByText("ANEXOS_Y_ESTRUCTURAS_V4.4.pdf")).toBeVisible();
   await expect(page.getByText("6e093226b29b38c5c8de825f70c1b1cb8ed81e2f4a6eb0b3ff52708fc1eb2769", { exact: false })).toBeVisible();
@@ -127,7 +142,11 @@ test("acerca: limitaciones, fuentes, metricas sin tiempos inventados y boton cop
   await expect(page.getByText("mvn install")).toHaveCount(0);
   await page.getByRole("button", { name: "Copiar Línea de comandos" }).click();
   await expect(page.getByText("Copiado")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("java -jar fe.jar validar factura.xml");
+  const copiado = await page.evaluate(
+    (leer) => (leer ? navigator.clipboard.readText() : (window as unknown as { copiado?: string }).copiado),
+    chromium,
+  );
+  expect(copiado).toContain("java -jar fe.jar validar factura.xml");
 });
 
 for (const ruta of ["/reglas", "/reglas/CLAVE-FECHA", "/reglas/FIRMA-PRESENTE", "/acerca", "/reglas/NO-EXISTE"]) {
@@ -148,5 +167,8 @@ test("a 375 px no hay desborde horizontal en el catalogo, una regla con ejemplo 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const desborde = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(desborde, `desborde horizontal en ${ruta}`).toBeLessThanOrEqual(0);
+    // Se deja terminar la precarga de enlaces de Next (`?_rsc`): WebKit informa como pageerror («access
+    // control checks») cada precarga que la siguiente navegacion corta. No es un error de la pagina.
+    await page.waitForLoadState("networkidle");
   }
 });

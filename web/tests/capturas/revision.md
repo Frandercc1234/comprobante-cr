@@ -90,20 +90,39 @@ Otros:
 - **§8, «nada más largo» que 200 ms:** las transiciones son de 150 ms, pero el indicador de carga gira con un
   periodo de 700 ms (es un bucle, no una transición) y el desfase de las anotaciones suma hasta 180 ms antes de
   sus 150 ms.
-- **§4, paleta:** además de la tabla hay cinco tonos derivados (acento al pasar el cursor, fondos de línea
-  resaltada, selección, línea con error y línea corregida).
-- **§6, grilla de 8 px:** muchos espacios son de 4 o 12 px.
+- **§6, grilla de 8 px:** márgenes, rellenos, separaciones y tamaños ya son múltiplos de 8. Quedan fuera, a
+  propósito, los altos de línea de la escala tipográfica (18, 20, 28 y 36 px), bordes y contornos de 1 a 3 px,
+  radios de 2 a 4 px, el desplazamiento del subrayado (3 y 4 px), los 4 px de la entrada de las anotaciones (§8
+  los pide) y las medidas de lectura en `ch`.
+- **§5, escala:** los términos en mono usan `0.93em`, fuera de la escala de 13/14/16/20/28. No se cambió.
 - **Trazos:** si varios hallazgos están en líneas cercanas, las anotaciones bajan y sus trazos comparten el
   tramo vertical; se distinguen al pasar el cursor o enfocar.
 - **Más de 100 hallazgos:** la lista va seguida, sin alineación ni trazo, y lo dice.
 - **Hoja completa en escritorio:** un XML largo da una página larga, y el sello queda arriba. Si el primer
   hallazgo está lejos, se llega con «Ver el primer hallazgo».
 - **Líneas largas del XML:** no se parten; se desplazan en horizontal.
-- **Móvil, orden de foco:** los ejemplos van primero en el orden de tabulación y al final en la pantalla.
+- **Móvil, orden de foco:** corregido; ver «Ajustes posteriores».
+
+## Ajustes posteriores al paso 15
+
+- **Orden de Tab en móvil:** ejemplos y botones van en el DOM después de las anotaciones (antes del documento
+  en escritorio). El documento no se desmonta al cruzar 1024 px; si el foco estaba en esa columna, se pierde.
+- **Colores:** solo los nueve de la tabla de §4; no se agregó ninguno. Se quitaron `--color-acento-oscuro` (el
+  botón principal pasa a tinta al pasar el cursor), `--color-corrector-fondo` y `--color-ok-fondo` (líneas que
+  cambian: barra de color sobre papel), `--color-resaltado` (línea activa en `--color-linea`, con el gris de la
+  sintaxis pasado a tinta para mantener AA), `--color-seleccion` (selección en acento con texto hoja), las
+  mezclas al 40 % bajo las líneas marcadas, las opacidades de los botones deshabilitados y la sombra en `rgba`.
+  `tests/unit/colores.test.ts` lo vigila.
+- **Indicador de carga:** con `prefers-reduced-motion` no gira (ya era así); ahora lo comprueba `carga.spec.ts`.
+- **Firefox y WebKit:** son proyectos de Playwright. Firefox mostró un desborde real a 320 px en el encabezado,
+  corregido. En Firefox no se corre axe sobre el validador con resultado porque el proceso de la página se cae
+  (causa sin determinar). En WebKit las pruebas quitan `upgrade-insecure-requests` porque el sitio de prueba es
+  `http://localhost`.
 
 ## Sin verificar
 
 - Ningún lector de pantalla real (NVDA, VoiceOver).
-- Solo Chromium; ni Firefox ni Safari, ni un teléfono físico.
+- Ni Safari en macOS o iOS (WebKit se probó en Windows) ni un teléfono físico. Capturas solo en Chromium.
+- axe en Firefox sobre el validador con resultado.
 - Zoom del navegador: se probó el reflujo a 320 px, no el zoom en sí.
 - El arranque en frío de Render no se reprodujo aquí; el aviso se prueba con una respuesta demorada.

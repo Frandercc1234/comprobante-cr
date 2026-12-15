@@ -22,7 +22,7 @@ export function SelectorEjemplos({ ejemplos, seleccionado, deshabilitado, onEleg
               aria-disabled={deshabilitado}
               aria-pressed={seleccionado === e.id}
               onClick={() => onElegir(e)}
-              className="boton flex w-full items-baseline gap-3 py-1.5 text-left lg:py-2 text-sm hover:bg-hoja aria-disabled:opacity-60"
+              className="boton flex w-full items-baseline gap-2 py-2 text-left text-sm hover:bg-hoja aria-disabled:*:text-gris"
             >
               <span className="mono w-6 shrink-0 text-xs text-gris">{e.tipo}</span>
               <span className={seleccionado === e.id ? "font-medium text-acento" : "text-tinta"}>{e.titulo}</span>

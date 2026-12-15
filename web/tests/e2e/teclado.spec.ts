@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { VISTAS, editor } from "./ayudas";
+import type { Locator, Page } from "@playwright/test";
+import { VISTAS, editor, expect, test, validadorListo } from "./ayudas";
 
 /**
  * Lo enfocado tiene contorno visible y no queda tapado del todo por la barra fija de movil (WCAG 2.4.7 y
@@ -34,14 +34,74 @@ async function tabHasta(page: Page, destino: Locator, tecla = "Tab") {
   throw new Error(`no se llegó con ${tecla}`);
 }
 
+test("al cruzar 1024 px el foco sigue en su boton y el editor conserva el documento @a11y", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await validadorListo(page);
+  await page.getByRole("button", { name: "Factura con error de clave" }).click();
+  await expect(editor(page)).toContainText("<Clave>");
+
+  // Los ejemplos y los botones cambian de lugar en el DOM (orden de Tab); el foco no puede quedar en <body>.
+  const validar = page.getByRole("button", { name: "Validar", exact: true });
+  await validar.focus();
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect(page.locator(".barra-fija")).toHaveCSS("position", "fixed");
+  await expect(validar).toBeFocused();
+
+  const ejemplo = page.getByRole("button", { name: "Factura válida" });
+  await ejemplo.focus();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.locator(".barra-fija")).toHaveCSS("position", "static");
+  await expect(ejemplo).toBeFocused();
+
+  // El editor no se desmonta: el documento sigue ahi.
+  await expect(editor(page)).toContainText("<Clave>");
+});
+
 for (const vista of VISTAS) {
+  const movil = vista.tamano.width < 1024;
   test.describe(`teclado @a11y ${vista.nombre}`, () => {
     test.use({ viewport: vista.tamano });
 
-    test("validador completo sin raton: ejemplo, editor, validar y saltar a la linea", async ({ page }) => {
+    test("el orden de Tab sigue el orden en pantalla", async ({ page }) => {
       await page.goto("/");
-      await page.keyboard.press("Tab");
-      await expect(page.getByRole("link", { name: "Saltar al contenido" })).toBeFocused();
+      // Con la pagina hidratada el orden del DOM ya es el de este ancho.
+      await validadorListo(page);
+      const destinos = {
+        editor: editor(page),
+        primerEjemplo: page.getByRole("button", { name: "Factura válida" }),
+        ultimoEjemplo: page.getByRole("button", { name: "Factura con total que no cuadra" }),
+        validar: page.getByRole("button", { name: "Validar", exact: true }),
+        subir: page.getByRole("button", { name: "Subir archivo" }),
+      };
+      // Escritorio: columna izquierda (ejemplos y botones) y luego el documento. Movil: documento, ejemplos
+      // y la barra fija de abajo.
+      const esperado = movil
+        ? ["editor", "primerEjemplo", "ultimoEjemplo", "validar", "subir"]
+        : ["primerEjemplo", "ultimoEjemplo", "validar", "subir", "editor"];
+
+      // Se recorre la pagina entera con Tab y se anota en que orden recibe el foco cada destino.
+      const recorrido: string[] = [];
+      await page.locator("#contenido").focus();
+      for (let i = 0; i < 30 && recorrido.length < esperado.length; i++) {
+        await page.keyboard.press("Tab");
+        await focoVisible(page);
+        for (const [nombre, destino] of Object.entries(destinos)) {
+          if (await destino.evaluate((e) => e === document.activeElement)) recorrido.push(nombre);
+        }
+      }
+      expect(recorrido).toEqual(esperado);
+    });
+
+    test("validador completo sin raton: ejemplo, editor, validar y saltar a la linea", async ({ page, browserName }) => {
+      await page.goto("/");
+      await validadorListo(page);
+      // WebKit, como Safari, no lleva el foco a los enlaces con Tab (ni con Alt+Tab en Windows): alli el
+      // enlace se enfoca por codigo y desde ahi todo sigue igual.
+      const saltar = page.getByRole("link", { name: "Saltar al contenido" });
+      if (browserName === "webkit") await saltar.focus();
+      else await page.keyboard.press("Tab");
+      await expect(saltar).toBeFocused();
       await focoVisible(page);
       await page.keyboard.press("Enter");
 
@@ -58,13 +118,14 @@ for (const vista of VISTAS) {
       await expect(editor(page)).toBeFocused();
 
       const boton = page.getByRole("button", { name: "Validar", exact: true });
-      await tabHasta(page, boton, "Shift+Tab");
+      // En escritorio el boton esta antes del documento; en movil, despues.
+      await tabHasta(page, boton, movil ? "Tab" : "Shift+Tab");
       await page.keyboard.press("Enter");
       await expect(page.getByText("1 ERROR", { exact: true })).toBeVisible();
       // Validar no pierde el foco mientras trabaja.
       await expect(boton).toBeFocused();
 
-      await tabHasta(page, page.getByRole("button", { name: /Ir a la línea 3 en el editor/ }));
+      await tabHasta(page, page.getByRole("button", { name: /Ir a la línea 3 en el editor/ }), movil ? "Shift+Tab" : "Tab");
       await page.keyboard.press("Enter");
       await expect(editor(page)).toBeFocused();
       await expect(page.locator(".cm-linea-activa")).toContainText("<Clave>");
@@ -76,6 +137,7 @@ for (const vista of VISTAS) {
 
     test("Ctrl+Enter valida desde el editor y el resultado se anuncia con sus cantidades", async ({ page }) => {
       await page.goto("/");
+      await validadorListo(page);
       await page.getByRole("button", { name: "Factura con error de clave" }).focus();
       await page.keyboard.press("Enter");
       await expect(editor(page)).toBeFocused();

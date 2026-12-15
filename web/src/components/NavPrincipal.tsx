@@ -27,7 +27,7 @@ function esActual(ruta: string, href: string): boolean {
 export function NavPrincipal() {
   const ruta = usePathname();
   return (
-    <nav aria-label="Principal" className="ml-auto flex gap-4 text-sm">
+    <nav aria-label="Principal" className="ml-auto flex gap-2 text-sm sm:gap-4">
       {ENLACES.map(({ href, texto }) => {
         const actual = esActual(ruta, href);
         return (

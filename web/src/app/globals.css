@@ -8,15 +8,9 @@
   --color-gris: #6b6a65;
   --color-linea: #e4e2dc;
   --color-acento: #1f5f8b;
-  --color-acento-oscuro: #194f74;
   --color-corrector: #b42318;
-  --color-corrector-fondo: #fbeeec;
   --color-advertencia: #b54708;
   --color-ok: #067647;
-  --color-ok-fondo: #ecf6f0;
-  /* Linea resaltada y seleccion de texto. */
-  --color-resaltado: #f3efe6;
-  --color-seleccion: #cfe0ec;
 
   --font-sans: var(--fuente-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--fuente-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
@@ -50,7 +44,8 @@
     min-height: 100dvh;
   }
   ::selection {
-    background: var(--color-seleccion);
+    background: var(--color-acento);
+    color: var(--color-hoja);
   }
   /* El destino de «Saltar al contenido» no lleva contorno: no es un control. */
   #contenido:focus {
@@ -131,7 +126,7 @@
   }
   /* El texto guia del editor vacio no se corta: se parte en lineas. */
   .hoja-editor .cm-placeholder {
-    max-width: calc(100vw - 112px);
+    max-width: calc(100vw - 104px);
     white-space: normal;
   }
 }
@@ -147,8 +142,8 @@
 }
 
 .indicador {
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 9999px;

@@ -53,7 +53,7 @@ export const ListaHallazgos = memo(function ListaHallazgos({
           <li
             key={`${h.reglaId}-${linea ?? "x"}-${i}`}
             data-linea={puedeIr ? linea : undefined}
-            className="anotacion relative border-b border-linea py-3 pl-2 pr-2"
+            className="anotacion relative border-b border-linea px-2 py-2"
             onMouseEnter={() => onResaltar(puedeIr ? linea : null)}
             onMouseLeave={() => onResaltar(null)}
             onFocus={() => onResaltar(puedeIr ? linea : null)}
@@ -68,8 +68,8 @@ export const ListaHallazgos = memo(function ListaHallazgos({
             >
               <path fill="none" stroke="currentColor" />
             </svg>
-            <div className="flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1">
-              <span aria-hidden="true" className="mono min-w-5 text-xs text-gris">
+            <div className="flex min-h-8 flex-wrap items-center gap-x-2">
+              <span aria-hidden="true" className="mono min-w-6 text-xs text-gris">
                 {i + 1}.
               </span>
               {puedeIr ? (
@@ -99,18 +99,18 @@ export const ListaHallazgos = memo(function ListaHallazgos({
               <Terminos texto={h.mensaje} />
             </p>
             {h.comoCorregir && (
-              <p className="mt-1 text-sm [overflow-wrap:anywhere]">
+              <p className="mt-2 text-sm [overflow-wrap:anywhere]">
                 <span className="font-medium">Cómo corregir: </span>
                 <Terminos texto={h.comoCorregir} />
               </p>
             )}
             {h.referencia && (
-              <p className="mt-1 text-xs text-gris [overflow-wrap:anywhere]">
+              <p className="mt-2 text-xs text-gris [overflow-wrap:anywhere]">
                 <Terminos texto={h.referencia} />
               </p>
             )}
             {h.ubicacion?.xpath && (
-              <p className="mono mt-1 text-xs text-gris [overflow-wrap:anywhere]">
+              <p className="mono mt-2 text-xs text-gris [overflow-wrap:anywhere]">
                 {h.ubicacion.xpath}
                 {h.ubicacion.columna !== null && linea !== null && ` (col. ${h.ubicacion.columna})`}
               </p>

@@ -21,14 +21,14 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
   const conErrores = conteo !== null && conteo.errores > 0;
 
   return (
-    <div className="flex min-h-[64px] items-start justify-between gap-4 px-4 py-3">
+    <div className="flex min-h-[64px] items-start justify-between gap-4 px-4 py-4">
       <div className="min-w-0 flex-1 text-sm">
         <div aria-live="polite" aria-atomic="true">
         {cargando && (
           <p>
             Validando…
             {despertando && (
-              <span className="mt-1 block text-gris">
+              <span className="mt-2 block text-gris">
                 El servidor se está despertando. La primera validación puede tardar hasta un minuto y medio.
               </span>
             )}
@@ -51,12 +51,12 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
                 </span>
               )}
             </p>
-            <p className="mono mt-1 text-xs text-gris">
+            <p className="mono mt-2 text-xs text-gris">
               {nombreTipo(resultado.tipo)} · versión {resultado.version} · <span className="whitespace-nowrap">{resultado.duracionMs} ms</span>
               {resultado.sinFirma && " · validado sin exigir firma"}
             </p>
             {obsoleto && (
-              <p className="mt-1 text-xs text-gris">El XML cambió desde esta validación. Valide de nuevo.</p>
+              <p className="mt-2 text-xs text-gris">El XML cambió desde esta validación. Valide de nuevo.</p>
             )}
           </>
         )}
@@ -66,13 +66,13 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
         </div>
         {/* En movil los ejemplos quedan al final de la pagina: el enlace lleva hasta ellos. */}
         {!cargando && !error && !resultado && (
-          <a href="#titulo-ejemplos" className="mt-1 inline-flex min-h-6 items-center text-acento underline underline-offset-4 lg:hidden">
+          <a href="#titulo-ejemplos" className="mt-2 inline-flex min-h-6 items-center text-acento underline underline-offset-4 lg:hidden">
             Ver los ejemplos
           </a>
         )}
         {/* role="alert" ya se anuncia solo: fuera de la region viva para no leerlo dos veces. */}
         {!cargando && error && (
-          <p className="border-l-2 border-corrector pl-3 text-corrector" role="alert">
+          <p className="border-l-2 border-corrector pl-4 text-corrector" role="alert">
             {MENSAJES_ERROR[error]}
           </p>
         )}
@@ -80,7 +80,7 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
           <button
             type="button"
             onClick={() => onIr(primeraLinea)}
-            className="mt-1 hidden min-h-6 text-xs text-acento underline underline-offset-4 lg:inline-block"
+            className="mt-2 hidden min-h-6 text-xs text-acento underline underline-offset-4 lg:inline-block"
           >
             Ver el primer hallazgo (línea {primeraLinea})
           </button>
@@ -89,7 +89,7 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
       {!cargando && !error && resultado && conteo && (
         <p
           key={numeroValidacion}
-          className={`sello mono shrink-0 rounded-xs border-[3px] border-double px-2 py-1 text-xs font-medium tracking-[0.04em] ${
+          className={`sello mono shrink-0 rounded-xs border-[3px] border-double px-2 py-2 text-xs font-medium tracking-[0.04em] ${
             conErrores ? "border-corrector text-corrector" : "border-ok text-ok"
           }`}
         >
