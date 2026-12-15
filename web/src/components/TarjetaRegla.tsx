@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Regla } from "@/lib/catalogo";
+import { Terminos } from "./Terminos";
 
 /** Fila del reglamento: numero, id, titulo, severidad (texto) y tipos a los que aplica. Sin tarjeta decorativa. */
 export function TarjetaRegla({ regla, numero }: { regla: Regla; numero: number }) {
@@ -14,7 +15,12 @@ export function TarjetaRegla({ regla, numero }: { regla: Regla; numero: number }
         >
           {regla.id}
         </Link>
-        <p className="mt-0.5 text-sm">{regla.titulo}</p>
+        <p className="mt-0.5 text-sm">
+          <Terminos texto={regla.titulo} />
+        </p>
+        <p className="mt-1 max-w-[68ch] text-xs text-gris [overflow-wrap:anywhere]">
+          <Terminos texto={regla.referencia} />
+        </p>
       </div>
       <div className="col-start-2 mt-1 flex flex-wrap items-baseline gap-x-3 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end sm:gap-1">
         <span className={`etiqueta ${error ? "!text-corrector" : "!text-advertencia"}`}>{error ? "Error" : "Advertencia"}</span>

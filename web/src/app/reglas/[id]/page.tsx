@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Terminos } from "@/components/Terminos";
 import { NOMBRES_TIPO, REGLAS, buscarRegla, ejemploDe, numeroDe, type Fragmento, type LineaFragmento } from "@/lib/catalogo";
 
 export const dynamicParams = false;
@@ -77,7 +78,9 @@ export default async function PaginaRegla({ params }: Props) {
         <span className="mono text-xs text-gris">{String(numeroDe(regla.id)).padStart(2, "0")}</span>
       </p>
       <h1 className="mono mt-3 text-xl font-medium [overflow-wrap:anywhere]">{regla.id}</h1>
-      <p className="mt-1 text-base font-medium">{regla.titulo}</p>
+      <p className="mt-1 text-base font-medium">
+        <Terminos texto={regla.titulo} />
+      </p>
 
       <dl className="mt-6 border-t border-linea">
         <div className={campo}>
@@ -88,7 +91,9 @@ export default async function PaginaRegla({ params }: Props) {
         </div>
         <div className={campo}>
           <dt className={nombreCampo}>Qué revisa</dt>
-          <dd className="m-0 max-w-[68ch] text-sm">{regla.descripcion}</dd>
+          <dd className="m-0 max-w-[68ch] text-sm">
+            <Terminos texto={regla.descripcion} />
+          </dd>
         </div>
         <div className={campo}>
           <dt className={nombreCampo}>Por qué existe</dt>
@@ -100,11 +105,15 @@ export default async function PaginaRegla({ params }: Props) {
         </div>
         <div className={campo}>
           <dt className={nombreCampo}>Referencia</dt>
-          <dd className="m-0 max-w-[68ch] text-sm text-gris">{regla.referencia}</dd>
+          <dd className="m-0 max-w-[68ch] text-sm text-gris">
+            <Terminos texto={regla.referencia} />
+          </dd>
         </div>
         <div className={campo}>
           <dt className={nombreCampo}>Cómo corregir</dt>
-          <dd className="m-0 max-w-[68ch] text-sm">{regla.comoCorregir}</dd>
+          <dd className="m-0 max-w-[68ch] text-sm">
+            <Terminos texto={regla.comoCorregir} />
+          </dd>
         </div>
         <div className={campo}>
           <dt className={nombreCampo}>Aplica a</dt>

@@ -9,6 +9,9 @@ import { xml } from "@codemirror/lang-xml";
 import { tags } from "@lezer/highlight";
 import type { Hallazgo } from "@/lib/tipos";
 
+/** El editor lo emite cuando CodeMirror ya midio de nuevo el documento (ancho, alto o contenido). */
+export const EVENTO_GEOMETRIA = "editor-geometria";
+
 export interface ManejadorEditor {
   getValor(): string;
   setValor(texto: string): void;
@@ -17,6 +20,8 @@ export interface ManejadorEditor {
   /** Cantidad de lineas del documento actual. */
   totalLineas(): number;
   enfocar(): void;
+  /** Borde inferior de la linea en coordenadas de la ventana, o null si no existe. */
+  posicionLinea(linea: number): number | null;
 }
 
 interface Marca {
@@ -111,9 +116,16 @@ const tema = EditorView.theme({
     borderRight: "1px solid var(--color-linea)",
   },
   ".cm-lineNumbers .cm-gutterElement": { padding: "0 8px 0 12px", minWidth: "40px", fontVariantNumeric: "tabular-nums" },
-  ".cm-linea-error": { borderLeftColor: "var(--color-corrector)" },
-  ".cm-linea-adv": { borderLeftColor: "var(--color-advertencia)" },
-  ".cm-linea-activa": { backgroundColor: "#f3efe6" },
+  // La barra a la izquierda marca la linea; la raya fina de abajo la lleva hasta su anotacion en el margen.
+  ".cm-linea-error": {
+    borderLeftColor: "var(--color-corrector)",
+    boxShadow: "inset 0 -1px 0 color-mix(in srgb, var(--color-corrector) 40%, transparent)",
+  },
+  ".cm-linea-adv": {
+    borderLeftColor: "var(--color-advertencia)",
+    boxShadow: "inset 0 -1px 0 color-mix(in srgb, var(--color-advertencia) 40%, transparent)",
+  },
+  ".cm-linea-activa": { backgroundColor: "var(--color-resaltado)" },
   ".cm-subrayado-error": {
     textDecoration: "underline wavy var(--color-corrector)",
     textUnderlineOffset: "3px",
@@ -124,7 +136,7 @@ const tema = EditorView.theme({
   },
   ".cm-placeholder": { color: "var(--color-gris)" },
   ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground": {
-    backgroundColor: "#cfe0ec",
+    backgroundColor: "var(--color-seleccion)",
   },
 });
 
@@ -189,9 +201,10 @@ export function EditorXml({ ref, etiqueta, textoGuia, hallazgos, lineaActiva, on
           tema,
           campoMarcas,
           placeholder(textoGuia),
-          EditorView.contentAttributes.of({ "aria-label": etiqueta, spellcheck: "false" }),
+          EditorView.contentAttributes.of({ "aria-label": etiqueta, spellcheck: "false", tabindex: "0" }),
           EditorView.updateListener.of((u) => {
             if (u.docChanged) alCambiar.current(u.state.doc.toString());
+            if (u.geometryChanged) u.view.dom.dispatchEvent(new CustomEvent(EVENTO_GEOMETRIA, { bubbles: true }));
           }),
         ],
       }),
@@ -238,11 +251,17 @@ export function EditorXml({ ref, etiqueta, textoGuia, hallazgos, lineaActiva, on
     },
     totalLineas: () => vista.current?.state.doc.lines ?? 0,
     enfocar: () => vista.current?.focus(),
+    posicionLinea: (linea) => {
+      const v = vista.current;
+      if (!v || linea < 1 || linea > v.state.doc.lines) return null;
+      const bloque = v.lineBlockAt(v.state.doc.line(linea).from);
+      return v.documentTop + bloque.top + bloque.height - 0.5;
+    },
   }));
 
   return (
     <div
-      className={`h-[360px] border-t border-linea lg:h-[560px] ${arrastrando ? "outline-2 -outline-offset-2 outline-acento" : ""}`}
+      className={`hoja-editor h-[360px] border-t border-linea lg:h-auto ${arrastrando ? "outline-2 -outline-offset-2 outline-acento" : ""}`}
       onDragOverCapture={(e) => {
         if (e.dataTransfer.types.includes("Files")) {
           e.preventDefault();
@@ -261,7 +280,7 @@ export function EditorXml({ ref, etiqueta, textoGuia, hallazgos, lineaActiva, on
         }
       }}
     >
-      <div ref={contenedor} className="h-full" />
+      <div ref={contenedor} className="h-full lg:h-auto" />
     </div>
   );
 }

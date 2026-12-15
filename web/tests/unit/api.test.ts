@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ErrorValidacion, MENSAJES_ERROR, codigoPorEstado, parsearResultado, validarXml } from "@/lib/api";
-import { TOPE_BYTES } from "@/lib/config";
+import { MS_TOPE_SOLICITUD, TOPE_BYTES } from "@/lib/config";
 
 const BASE = "http://api.prueba";
 
@@ -179,5 +179,11 @@ describe("parsearResultado", () => {
     expect(
       parsearResultado({ ...resultadoValido, hallazgos: [{ ...resultadoValido.hallazgos[0], severidad: "GRAVE" }] }),
     ).toBeNull();
+  });
+});
+
+describe("tope de espera", () => {
+  it("aguanta de sobra el arranque en frio de la API (80 s) mas la validacion (5 s)", () => {
+    expect(MS_TOPE_SOLICITUD).toBeGreaterThanOrEqual(2 * 80_000 - 10_000);
   });
 });

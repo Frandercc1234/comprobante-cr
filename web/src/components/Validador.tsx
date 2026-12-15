@@ -143,6 +143,12 @@ export function Validador() {
     setLineaFija(linea);
     editor.current?.irALinea(linea);
   }, []);
+  const posicionLinea = useCallback((linea: number) => editor.current?.posicionLinea(linea) ?? null, []);
+  const primeraLinea = hallazgosEditor.reduce<number | null>((minima, h) => {
+    const linea = h.ubicacion?.linea ?? null;
+    if (linea === null || linea > totalLineas) return minima;
+    return minima === null || linea < minima ? linea : minima;
+  }, null);
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-6 lg:px-6 lg:pb-6">
@@ -161,22 +167,25 @@ export function Validador() {
             deshabilitado={cargando}
             onElegir={elegirEjemplo}
           />
-          <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-linea bg-papel px-4 py-3 lg:static lg:z-auto lg:flex-col lg:border-0 lg:bg-transparent lg:p-0">
+          <div className="barra-fija fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-linea bg-papel px-4 py-3 lg:static lg:z-auto lg:flex-col lg:border-0 lg:bg-transparent lg:p-0">
             <button
               type="button"
               onClick={validar}
-              disabled={cargando}
+              // aria-disabled y no disabled: un boton deshabilitado pierde el foco del teclado al validar.
+              aria-disabled={cargando}
               aria-busy={cargando}
-              className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:bg-acento-oscuro disabled:cursor-wait disabled:opacity-70"
+              className="boton inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-sm border border-acento bg-acento px-4 text-sm font-medium text-hoja hover:bg-acento-oscuro aria-disabled:cursor-wait aria-disabled:opacity-70"
             >
               {cargando && <span className="indicador" aria-hidden="true" />}
               {cargando ? "Validando…" : "Validar"}
             </button>
             <button
               type="button"
-              onClick={() => entradaArchivo.current?.click()}
-              disabled={cargando}
-              className="boton inline-flex min-h-10 items-center justify-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta disabled:opacity-60"
+              onClick={() => {
+                if (!cargandoRef.current) entradaArchivo.current?.click();
+              }}
+              aria-disabled={cargando}
+              className="boton inline-flex min-h-10 items-center justify-center rounded-sm border border-linea bg-hoja px-4 text-sm font-medium hover:border-tinta aria-disabled:opacity-60"
             >
               Subir archivo
             </button>
@@ -198,7 +207,7 @@ export function Validador() {
           </div>
         </div>
 
-        <section aria-label="Documento" className="order-1 min-w-0 self-start border border-linea lg:order-none bg-hoja shadow-[0_1px_2px_rgba(28,27,25,0.06)]">
+        <section data-hoja aria-label="Documento" className="order-1 min-w-0 self-start border border-linea lg:order-none bg-hoja shadow-[0_1px_2px_rgba(28,27,25,0.06)]">
           <ResumenResultado
             resultado={resultado}
             obsoleto={obsoleto}
@@ -206,6 +215,8 @@ export function Validador() {
             despertando={despertando}
             error={error}
             numeroValidacion={numeroValidacion}
+            primeraLinea={primeraLinea}
+            onIr={irALinea}
           />
           {avisoEntrada && (
             <p role="alert" className="mx-4 mb-3 border-l-2 border-corrector pl-3 text-sm text-corrector">
@@ -237,6 +248,7 @@ export function Validador() {
                 obsoleto={obsoleto}
                 onIr={irALinea}
                 onResaltar={setLineaHover}
+                posicionLinea={posicionLinea}
               />
             )}
             {resultado && hallazgos.length === 0 && (
@@ -244,8 +256,8 @@ export function Validador() {
             )}
             {!resultado && (
               <p className="py-3 text-sm text-gris">
-                Pegue el XML en el documento o elija un ejemplo y pulse Validar. Los hallazgos aparecen aquí, cada uno
-                unido a su línea.
+                Pegue el XML en el documento o elija un ejemplo y pulse Validar. Los hallazgos aparecen aquí, con el
+                número de su línea.
               </p>
             )}
           </div>

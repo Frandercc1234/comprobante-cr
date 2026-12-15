@@ -5,7 +5,7 @@ import { FILTROS_VACIOS, NOMBRES_TIPO, filtrarReglas, type Filtros, type Regla }
 import { TarjetaRegla } from "./TarjetaRegla";
 
 const campo =
-  "min-h-10 w-full rounded-sm border border-linea bg-hoja px-3 text-sm text-tinta hover:border-gris";
+  "min-h-10 w-full rounded-sm border border-gris bg-hoja px-3 text-sm text-tinta hover:border-tinta";
 
 export function CatalogoReglas({ reglas }: { reglas: Regla[] }) {
   const [filtros, setFiltros] = useState<Filtros>(FILTROS_VACIOS);

@@ -150,7 +150,7 @@ test("pasados 3 s aparece el aviso de que el servidor se esta despertando", asyn
   const boton = page.getByRole("button", { name: "Validando…" });
   await page.getByRole("button", { name: "Validar", exact: true }).click();
   await expect(boton).toBeDisabled();
-  await expect(page.getByText("El servidor se está despertando. La primera validación puede tardar hasta un minuto.")).toBeVisible({ timeout: 6000 });
+  await expect(page.getByText("El servidor se está despertando. La primera validación puede tardar hasta un minuto y medio.")).toBeVisible({ timeout: 6000 });
 });
 
 test("los valores del XML se muestran como texto, nunca como HTML", async ({ page }) => {

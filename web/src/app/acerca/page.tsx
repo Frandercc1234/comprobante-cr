@@ -162,7 +162,7 @@ export default function PaginaAcerca() {
       <Seccion id="codigo" titulo="Código y publicación">
         <p>
           Repositorio:{" "}
-          <a href={REPO} rel="noreferrer" className="mono text-xs text-acento underline-offset-4 hover:underline">
+          <a href={REPO} rel="noreferrer" className="mono text-xs text-acento underline-offset-4 [overflow-wrap:anywhere] hover:underline">
             {REPO}
           </a>{" "}
           (privado por ahora). Licencia Apache-2.0. Maven Central: pendiente de publicación.

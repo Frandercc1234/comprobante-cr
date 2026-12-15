@@ -11,32 +11,35 @@ interface Props {
   error: CodigoError | null;
   /** Cambia con cada validacion para que el sello aparezca una sola vez por resultado. */
   numeroValidacion: number;
+  /** Primera linea con un hallazgo: en escritorio la hoja es larga y puede quedar fuera de la pantalla. */
+  primeraLinea: number | null;
+  onIr: (linea: number) => void;
 }
 
-export function ResumenResultado({ resultado, obsoleto, cargando, despertando, error, numeroValidacion }: Props) {
+export function ResumenResultado({ resultado, obsoleto, cargando, despertando, error, numeroValidacion, primeraLinea, onIr }: Props) {
   const conteo = resultado ? contar(resultado.hallazgos) : null;
   const conErrores = conteo !== null && conteo.errores > 0;
 
   return (
     <div className="flex min-h-[64px] items-start justify-between gap-4 px-4 py-3">
-      <div aria-live="polite" aria-atomic="true" className="min-w-0 flex-1 text-sm">
+      <div className="min-w-0 flex-1 text-sm">
+        <div aria-live="polite" aria-atomic="true">
         {cargando && (
           <p>
             Validando…
             {despertando && (
               <span className="mt-1 block text-gris">
-                El servidor se está despertando. La primera validación puede tardar hasta un minuto.
+                El servidor se está despertando. La primera validación puede tardar hasta un minuto y medio.
               </span>
             )}
           </p>
         )}
-        {!cargando && error && (
-          <p className="border-l-2 border-corrector pl-3 text-corrector" role="alert">
-            {MENSAJES_ERROR[error]}
-          </p>
-        )}
         {!cargando && !error && resultado && conteo && (
           <>
+            {/* El sello queda fuera de la region viva: aqui se anuncian las cantidades. */}
+            <p className="sr-only">
+              {`Resultado: ${conteo.errores} ${conteo.errores === 1 ? "error" : "errores"} y ${conteo.advertencias} ${conteo.advertencias === 1 ? "advertencia" : "advertencias"}.`}
+            </p>
             <p className={conErrores ? "font-medium text-corrector" : "font-medium text-ok"}>
               {conErrores
                 ? `Con errores según el conjunto ${resultado.conjuntoReglas}. Revise las anotaciones.`
@@ -49,7 +52,7 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
               )}
             </p>
             <p className="mono mt-1 text-xs text-gris">
-              {nombreTipo(resultado.tipo)} · versión {resultado.version} · {resultado.duracionMs} ms
+              {nombreTipo(resultado.tipo)} · versión {resultado.version} · <span className="whitespace-nowrap">{resultado.duracionMs} ms</span>
               {resultado.sinFirma && " · validado sin exigir firma"}
             </p>
             {obsoleto && (
@@ -59,6 +62,28 @@ export function ResumenResultado({ resultado, obsoleto, cargando, despertando, e
         )}
         {!cargando && !error && !resultado && (
           <p className="text-gris">Sin validar. El resultado aparece aquí.</p>
+        )}
+        </div>
+        {/* En movil los ejemplos quedan al final de la pagina: el enlace lleva hasta ellos. */}
+        {!cargando && !error && !resultado && (
+          <a href="#titulo-ejemplos" className="mt-1 inline-flex min-h-6 items-center text-acento underline underline-offset-4 lg:hidden">
+            Ver los ejemplos
+          </a>
+        )}
+        {/* role="alert" ya se anuncia solo: fuera de la region viva para no leerlo dos veces. */}
+        {!cargando && error && (
+          <p className="border-l-2 border-corrector pl-3 text-corrector" role="alert">
+            {MENSAJES_ERROR[error]}
+          </p>
+        )}
+        {!cargando && !error && primeraLinea !== null && (
+          <button
+            type="button"
+            onClick={() => onIr(primeraLinea)}
+            className="mt-1 hidden min-h-6 text-xs text-acento underline underline-offset-4 lg:inline-block"
+          >
+            Ver el primer hallazgo (línea {primeraLinea})
+          </button>
         )}
       </div>
       {!cargando && !error && resultado && conteo && (

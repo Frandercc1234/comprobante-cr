@@ -57,11 +57,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <NavPrincipal />
           </div>
         </header>
-        <div id="contenido" className="flex-1">
+        <div id="contenido" tabIndex={-1} className="flex-1">
           {children}
         </div>
         <footer className="border-t border-linea">
-          <p className="mx-auto max-w-[1440px] px-4 py-4 pb-24 text-xs text-gris lg:px-6 lg:pb-4">
+          <p className="mx-auto max-w-[1440px] px-4 py-4 text-xs text-gris lg:px-6">
             Herramienta no oficial. No reemplaza la validación del Ministerio de Hacienda. Los XML no se guardan.
           </p>
         </footer>
